@@ -1,23 +1,29 @@
-import { pgTable, text, boolean, jsonb } from "drizzle-orm/pg-core";
-import { z } from "zod";
+import { boolean, index, jsonb, pgTable, text } from "drizzle-orm/pg-core";
 import {
-	createSelectSchema,
 	createInsertSchema,
+	createSelectSchema,
 	createUpdateSchema,
 } from "drizzle-orm/zod";
-import { id, createdAt, updatedAt } from "./common-fields";
+import { z } from "zod";
+import { createdAt, id, updatedAt } from "./common-fields";
 
-export const domainProjectTable = pgTable("domain_project", {
-	id: id,
-	organizationId: text("organization_id"),
-	domain: text("domain").notNull(),
-	name: text("name"),
-	aliases: jsonb("aliases").default("[]"),
-	logoUrl: text("logo_url"),
-	active: boolean("active").notNull().default(true),
-	createdAt: createdAt,
-	updatedAt: updatedAt,
-});
+export const domainProjectTable = pgTable(
+	"domain_project",
+	{
+		id: id,
+		organizationId: text("organization_id"),
+		domain: text("domain").notNull(),
+		name: text("name"),
+		aliases: jsonb("aliases").default("[]"),
+		logoUrl: text("logo_url"),
+		active: boolean("active").notNull().default(true),
+		createdAt: createdAt,
+		updatedAt: updatedAt,
+	},
+	(table) => [
+		index("domain_project_organization_id_idx").on(table.organizationId),
+	],
+);
 
 export const domainProjectSelectSchema = createSelectSchema(domainProjectTable);
 export const domainProjectBaseInsertSchema =

@@ -1,8 +1,4 @@
-import {
-	getSession,
-	isTestModeEnvironmentAllowed,
-	isTruthy,
-} from "@opencited/auth";
+import { getSession, isTestModeVisible } from "@opencited/auth";
 import { env } from "@opencited/auth/env";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
@@ -22,12 +18,11 @@ export default async function SignInPage({
 		redirect(redirectTo);
 	}
 
-	const testMode =
-		isTruthy(env.AUTH_TEST_MODE) &&
-		isTestModeEnvironmentAllowed({
-			vercelEnv: env.VERCEL_ENV,
-			nodeEnv: env.NODE_ENV,
-		});
+	const testMode = isTestModeVisible({
+		authTestMode: env.AUTH_TEST_MODE,
+		vercelEnv: env.VERCEL_ENV,
+		nodeEnv: env.NODE_ENV,
+	});
 
 	return (
 		<AuthForm

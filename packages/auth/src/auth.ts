@@ -1,28 +1,35 @@
 import { drizzleAdapter } from "@better-auth/drizzle-adapter/relations-v2";
-import { defaultLogger } from "@opencited/logger";
 import {
 	authSchemaTables,
+	type Db,
 	getDbInstance,
 	memberTable,
 	userTable,
 } from "@opencited/db";
+import { defaultLogger } from "@opencited/logger";
 import { betterAuth } from "better-auth";
 import { nextCookies } from "better-auth/next-js";
 import { magicLink, oAuthProxy, organization } from "better-auth/plugins";
-import { eq } from "drizzle-orm";
-import { env } from "./env";
+import { asc, eq, sql } from "drizzle-orm";
+import { resolveBaseUrl, resolveProductionUrl } from "./base-url";
 import { sendMagicLinkEmail, sendOrganizationInvitationEmail } from "./email";
+import { env } from "./env";
 import {
+	isOrganizationSlugConflict,
 	organizationNameForUser,
 	organizationSlugForUser,
 	pickActiveOrganizationId,
 } from "./personal-organization";
+import { authRateLimitOptions } from "./rate-limit";
 import { assertTestModeAllowed, isTruthy } from "./test-mode";
+import { buildTrustedOrigins } from "./trusted-origins";
 
 const logger = defaultLogger.withContext({ component: "auth" });
 
-const STAGING_ORIGIN = "https://staging.opencited.com";
-const VERCEL_PREVIEW_ORIGIN_PATTERN = "https://*.vercel.app";
+const baseURL = resolveBaseUrl(env);
+const productionURL = resolveProductionUrl(env);
+
+export const trustedOrigins = buildTrustedOrigins(env);
 
 const { db } = getDbInstance();
 
@@ -30,34 +37,11 @@ const googleConfigured = Boolean(
 	env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET,
 );
 
-function vercelOrigins(): string[] {
-	return [
-		env.VERCEL_URL,
-		env.VERCEL_BRANCH_URL,
-		env.VERCEL_PROJECT_PRODUCTION_URL,
-	]
-		.filter((host): host is string => Boolean(host))
-		.map((host) => `https://${host}`);
-}
-
-const productionURL = env.VERCEL_PROJECT_PRODUCTION_URL
-	? `https://${env.VERCEL_PROJECT_PRODUCTION_URL}`
-	: env.BETTER_AUTH_URL;
-
-const trustedOrigins = Array.from(
-	new Set([
-		env.BETTER_AUTH_URL,
-		"http://localhost:3000",
-		STAGING_ORIGIN,
-		VERCEL_PREVIEW_ORIGIN_PATTERN,
-		...vercelOrigins(),
-	]),
-);
-
 assertTestModeAllowed({
 	testMode: isTruthy(env.AUTH_TEST_MODE),
 	vercelEnv: env.VERCEL_ENV,
 	nodeEnv: env.NODE_ENV,
+	testSecret: env.AUTH_TEST_SECRET,
 });
 
 type AuthUser = {
@@ -66,27 +50,66 @@ type AuthUser = {
 	email: string;
 };
 
+type EnsurePersonalOrganizationDeps = {
+	db?: Pick<Db, "transaction">;
+	createOrganization?: (input: {
+		name: string;
+		slug: string;
+		userId: string;
+	}) => Promise<unknown>;
+};
+
+const MAX_PERSONAL_ORGANIZATION_ATTEMPTS = 3;
+
 /**
  * Creates the personal organization for a user who has no membership yet.
- * Safe to call more than once: it becomes a no-op once a membership exists.
+ *
+ * Safe to call more than once and concurrently: the check and create run under
+ * a per-user transaction advisory lock, so two parallel sign-ins cannot create
+ * two personal organizations. A slug collision retries with a new random
+ * suffix a couple of times.
  */
 export async function ensurePersonalOrganization(
 	user: AuthUser,
+	deps: EnsurePersonalOrganizationDeps = {},
 ): Promise<void> {
-	const existing = await db
-		.select({ organizationId: memberTable.organizationId })
-		.from(memberTable)
-		.where(eq(memberTable.userId, user.id))
-		.limit(1);
+	const database = deps.db ?? db;
+	const createOrganization =
+		deps.createOrganization ??
+		(async (input) => {
+			await auth.api.createOrganization({ body: input });
+		});
 
-	if (existing[0]) return;
+	await database.transaction(async (tx) => {
+		await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${user.id}))`);
 
-	await auth.api.createOrganization({
-		body: {
-			name: organizationNameForUser(user),
-			slug: organizationSlugForUser(user.email),
-			userId: user.id,
-		},
+		const existing = await tx
+			.select({ organizationId: memberTable.organizationId })
+			.from(memberTable)
+			.where(eq(memberTable.userId, user.id))
+			.limit(1);
+
+		if (existing[0]) return;
+
+		for (
+			let attempt = 1;
+			attempt <= MAX_PERSONAL_ORGANIZATION_ATTEMPTS;
+			attempt++
+		) {
+			try {
+				await createOrganization({
+					name: organizationNameForUser(user),
+					slug: organizationSlugForUser(user.email),
+					userId: user.id,
+				});
+				return;
+			} catch (error) {
+				const isLastAttempt = attempt === MAX_PERSONAL_ORGANIZATION_ATTEMPTS;
+				if (isLastAttempt || !isOrganizationSlugConflict(error)) {
+					throw error;
+				}
+			}
+		}
 	});
 }
 
@@ -115,9 +138,11 @@ async function resolveSessionActiveOrganization(
 		.select({
 			organizationId: memberTable.organizationId,
 			userId: memberTable.userId,
+			createdAt: memberTable.createdAt,
 		})
 		.from(memberTable)
-		.where(eq(memberTable.userId, userId));
+		.where(eq(memberTable.userId, userId))
+		.orderBy(asc(memberTable.createdAt));
 
 	return pickActiveOrganizationId({
 		userId,
@@ -128,7 +153,7 @@ async function resolveSessionActiveOrganization(
 
 export const auth = betterAuth({
 	appName: "OpenCited",
-	baseURL: env.BETTER_AUTH_URL,
+	baseURL,
 	secret: env.BETTER_AUTH_SECRET,
 	database: drizzleAdapter(db, {
 		provider: "pg",
@@ -148,6 +173,7 @@ export const auth = betterAuth({
 			maxAge: 300,
 		},
 	},
+	rateLimit: authRateLimitOptions,
 	trustedOrigins,
 	databaseHooks: {
 		user: {
@@ -191,7 +217,7 @@ export const auth = betterAuth({
 					organizationName: data.organization.name,
 					inviterName: data.inviter.user.name,
 					inviterEmail: data.inviter.user.email,
-					inviteLink: `${env.BETTER_AUTH_URL}/accept-invitation/${data.id}`,
+					inviteLink: `${baseURL}/accept-invitation/${data.id}`,
 				});
 			},
 		}),

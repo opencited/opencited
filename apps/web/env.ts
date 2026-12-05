@@ -13,8 +13,9 @@ import "../../packages/auth/src/env";
 export const env = createEnv({
 	server: {
 		BETTER_AUTH_SECRET: z.string().min(32),
-		BETTER_AUTH_URL: z.string().url(),
+		BETTER_AUTH_URL: z.string().url().optional(),
 		VERCEL_URL: z.string().optional(),
 	},
 	experimental__runtimeEnv: {},
+	emptyStringAsUndefined: true,
 });

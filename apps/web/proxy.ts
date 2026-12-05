@@ -16,7 +16,11 @@ export function proxy(request: NextRequest) {
 		return NextResponse.next();
 	}
 
-	if (pathname.startsWith("/app") || pathname === "/onboarding") {
+	if (
+		pathname === "/app" ||
+		pathname.startsWith("/app/") ||
+		pathname === "/onboarding"
+	) {
 		const sessionCookie = getSessionCookie(request);
 		if (!sessionCookie) {
 			return NextResponse.redirect(new URL("/sign-in", request.url));

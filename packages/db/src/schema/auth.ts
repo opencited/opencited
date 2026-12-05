@@ -1,12 +1,20 @@
-import { boolean, index, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 import { defineRelationsPart } from "drizzle-orm";
-import { z } from "zod";
+import {
+	bigint,
+	boolean,
+	index,
+	integer,
+	pgTable,
+	text,
+	timestamp,
+} from "drizzle-orm/pg-core";
 import {
 	createInsertSchema,
 	createSelectSchema,
 	createUpdateSchema,
 } from "drizzle-orm/zod";
-import { id, createdAt, updatedAt } from "./common-fields";
+import { z } from "zod";
+import { createdAt, id, updatedAt } from "./common-fields";
 
 export const userTable = pgTable("user", {
 	id: id,
@@ -125,6 +133,17 @@ export const invitationTable = pgTable(
 	],
 );
 
+/**
+ * Better Auth database rate-limit storage (`rateLimit.storage: "database"`).
+ * Kept in the auth bucket so limits survive serverless cold starts.
+ */
+export const rateLimitTable = pgTable("rate_limit", {
+	id: id,
+	key: text("key").notNull().unique(),
+	count: integer("count").notNull(),
+	lastRequest: bigint("last_request", { mode: "number" }).notNull(),
+});
+
 export const authRelations = defineRelationsPart(
 	{
 		user: userTable,
@@ -208,6 +227,7 @@ export const authSchemaTables = {
 	organization: organizationTable,
 	member: memberTable,
 	invitation: invitationTable,
+	rateLimit: rateLimitTable,
 };
 
 export const userSelectSchema = createSelectSchema(userTable);
@@ -247,3 +267,7 @@ export const memberUpdateSchema = createUpdateSchema(memberTable);
 export const invitationSelectSchema = createSelectSchema(invitationTable);
 export const invitationBaseInsertSchema = createInsertSchema(invitationTable);
 export const invitationUpdateSchema = createUpdateSchema(invitationTable);
+
+export const rateLimitSelectSchema = createSelectSchema(rateLimitTable);
+export const rateLimitBaseInsertSchema = createInsertSchema(rateLimitTable);
+export const rateLimitUpdateSchema = createUpdateSchema(rateLimitTable);

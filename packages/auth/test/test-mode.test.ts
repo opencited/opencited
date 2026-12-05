@@ -3,9 +3,12 @@ import {
 	assertTestModeAllowed,
 	isAllowedTestEmail,
 	isTestModeEnvironmentAllowed,
+	isTestModeVisible,
 	isTruthy,
 	verifyTestSecret,
 } from "../src/test-mode";
+
+const TEST_SECRET = "test-secret-with-at-least-32-characters";
 
 describe("AUTH_TEST_MODE startup guard", () => {
 	it("allows test mode when it is disabled", () => {
@@ -24,6 +27,7 @@ describe("AUTH_TEST_MODE startup guard", () => {
 				testMode: true,
 				vercelEnv: "production",
 				nodeEnv: "production",
+				testSecret: TEST_SECRET,
 			}),
 		).toThrow(/must not be enabled in production/);
 	});
@@ -34,8 +38,22 @@ describe("AUTH_TEST_MODE startup guard", () => {
 				testMode: true,
 				vercelEnv: undefined,
 				nodeEnv: "production",
+				testSecret: TEST_SECRET,
 			}),
 		).toThrow(/must not be enabled in production/);
+	});
+
+	it("requires a 32-character test secret when test mode is enabled", () => {
+		for (const testSecret of [undefined, "short", "a".repeat(31)]) {
+			expect(() =>
+				assertTestModeAllowed({
+					testMode: true,
+					vercelEnv: "preview",
+					nodeEnv: "production",
+					testSecret,
+				}),
+			).toThrow(/AUTH_TEST_SECRET of at least 32 characters/);
+		}
 	});
 
 	it("allows test mode on Vercel preview and staging despite NODE_ENV=production", () => {
@@ -45,6 +63,7 @@ describe("AUTH_TEST_MODE startup guard", () => {
 					testMode: true,
 					vercelEnv,
 					nodeEnv: "production",
+					testSecret: TEST_SECRET,
 				}),
 			).not.toThrow();
 		}
@@ -82,6 +101,39 @@ describe("test mode environment", () => {
 	});
 });
 
+describe("test mode visibility", () => {
+	it("shows the form only when the flag and environment allow it", () => {
+		expect(
+			isTestModeVisible({
+				authTestMode: "true",
+				vercelEnv: "preview",
+				nodeEnv: "production",
+			}),
+		).toBe(true);
+		expect(
+			isTestModeVisible({
+				authTestMode: "false",
+				vercelEnv: "preview",
+				nodeEnv: "production",
+			}),
+		).toBe(false);
+		expect(
+			isTestModeVisible({
+				authTestMode: "true",
+				vercelEnv: "production",
+				nodeEnv: "production",
+			}),
+		).toBe(false);
+		expect(
+			isTestModeVisible({
+				authTestMode: "true",
+				vercelEnv: undefined,
+				nodeEnv: "development",
+			}),
+		).toBe(true);
+	});
+});
+
 describe("truthy parsing", () => {
 	it("accepts the common true spellings", () => {
 		for (const value of ["1", "true", "TRUE", "yes", "on"]) {
@@ -109,6 +161,8 @@ describe("test email allowlist", () => {
 		expect(isAllowedTestEmail("opencited-qa+test@gmail.com")).toBe(false);
 		expect(isAllowedTestEmail("opencited-qa@example.com")).toBe(false);
 		expect(isAllowedTestEmail("opencited-qa+@example.com")).toBe(false);
+		expect(isAllowedTestEmail("opencited-qa+foo bar@example.com")).toBe(false);
+		expect(isAllowedTestEmail("opencited-qa+foo@bar@example.com")).toBe(false);
 	});
 });
 

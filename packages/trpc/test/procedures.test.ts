@@ -3,6 +3,17 @@ import type { TRPCError } from "@trpc/server";
 
 mock.module("@opencited/auth", () => ({
 	getSession: async (headers: Headers) => {
+		if (headers.get("x-test-session") === "removed-member") {
+			return {
+				userId: "user_removed",
+				orgId: null,
+				user: {
+					id: "user_removed",
+					name: "Removed User",
+					email: "removed@example.com",
+				},
+			};
+		}
 		if (headers.get("x-test-session") !== "valid") return null;
 		return {
 			userId: "user_test",
@@ -45,6 +56,8 @@ const router = createTRPCRouter({
 });
 
 function fakeDb(rows: Array<{ id: string; organizationId: string | null }>) {
+	const queries = { count: 0 };
+
 	function chain(matched: typeof rows) {
 		const promise = Promise.resolve(matched);
 		return Object.assign(promise, {
@@ -78,8 +91,12 @@ function fakeDb(rows: Array<{ id: string; organizationId: string | null }>) {
 	}
 
 	return {
-		select() {
-			return chain(rows);
+		queries,
+		db: {
+			select() {
+				queries.count += 1;
+				return chain(rows);
+			},
 		},
 	};
 }
@@ -100,6 +117,43 @@ describe("createTRPCContext", () => {
 		expect(context.orgId).toBeNull();
 		expect(context.isAuthenticated).toBe(false);
 	});
+
+	it("does not expose an organization after membership is removed", async () => {
+		const context = await createTRPCContext({
+			headers: new Headers({ "x-test-session": "removed-member" }),
+		});
+		expect(context.userId).toBe("user_removed");
+		expect(context.orgId).toBeNull();
+		expect(context.isAuthenticated).toBe(true);
+	});
+});
+
+describe("removed member procedure access", () => {
+	it("orgOnlyProcedure returns UNAUTHORIZED", async () => {
+		const context = await createTRPCContext({
+			headers: new Headers({ "x-test-session": "removed-member" }),
+		});
+		const caller = router.createCaller(context);
+		const error = await captureError(caller.orgOnly());
+		expect(error?.code).toBe("UNAUTHORIZED");
+	});
+
+	it("orgProtectedProcedure returns UNAUTHORIZED without reading project data", async () => {
+		const database = fakeDb([
+			{ id: "project_secret", organizationId: "org_removed" },
+		]);
+		const context = await createTRPCContext({
+			headers: new Headers({ "x-test-session": "removed-member" }),
+		});
+		const caller = router.createCaller({
+			...context,
+			db: database.db as never,
+		});
+
+		const error = await captureError(caller.orgProtected());
+		expect(error?.code).toBe("UNAUTHORIZED");
+		expect(database.queries.count).toBe(0);
+	});
 });
 
 describe("procedure error behaviour", () => {
@@ -108,7 +162,7 @@ describe("procedure error behaviour", () => {
 			userId: null,
 			orgId: null,
 			isAuthenticated: false,
-			db: fakeDb([]) as never,
+			db: fakeDb([]).db as never,
 		});
 		const error = await captureError(caller.protected());
 		expect(error?.code).toBe("UNAUTHORIZED");
@@ -119,7 +173,7 @@ describe("procedure error behaviour", () => {
 			userId: "user_test",
 			orgId: null,
 			isAuthenticated: true,
-			db: fakeDb([]) as never,
+			db: fakeDb([]).db as never,
 		});
 		const error = await captureError(caller.orgOnly());
 		expect(error?.code).toBe("UNAUTHORIZED");
@@ -131,7 +185,7 @@ describe("procedure error behaviour", () => {
 			userId: "user_test",
 			orgId: "org_test",
 			isAuthenticated: true,
-			db: fakeDb([]) as never,
+			db: fakeDb([]).db as never,
 		});
 		await expect(caller.orgOnly()).resolves.toBe("org_test");
 	});
@@ -141,7 +195,7 @@ describe("procedure error behaviour", () => {
 			userId: "user_test",
 			orgId: "org_test",
 			isAuthenticated: true,
-			db: fakeDb([]) as never,
+			db: fakeDb([]).db as never,
 		});
 		const error = await captureError(caller.orgProtected());
 		expect(error?.code).toBe("NOT_FOUND");
@@ -153,7 +207,8 @@ describe("procedure error behaviour", () => {
 			userId: "user_test",
 			orgId: "org_test",
 			isAuthenticated: true,
-			db: fakeDb([{ id: "project_test", organizationId: "org_test" }]) as never,
+			db: fakeDb([{ id: "project_test", organizationId: "org_test" }])
+				.db as never,
 		});
 		await expect(caller.orgProtected()).resolves.toEqual({
 			orgId: "org_test",

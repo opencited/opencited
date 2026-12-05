@@ -1,8 +1,9 @@
 import { timingSafeEqual } from "node:crypto";
 
-export const TEST_EMAIL_PATTERN = /^opencited-qa\+.+@example\.com$/;
+export const TEST_EMAIL_PATTERN = /^opencited-qa\+[^@\s]+@example\.com$/;
 
 const TRUTHY_VALUES = new Set(["1", "true", "yes", "on"]);
+const MIN_TEST_SECRET_LENGTH = 32;
 
 export function isTruthy(value: string | undefined): boolean {
 	if (!value) return false;
@@ -38,17 +39,42 @@ export function isTestModeEnvironmentAllowed(params: {
 }
 
 /**
- * Refuses to start when the QA bypass is enabled on production.
+ * Single source of truth for whether the sign-in pages should show the QA
+ * bypass form. The server still re-checks the same conditions.
+ */
+export function isTestModeVisible(params: {
+	authTestMode: string | undefined;
+	vercelEnv: string | undefined;
+	nodeEnv: string | undefined;
+}): boolean {
+	return (
+		isTruthy(params.authTestMode) &&
+		isTestModeEnvironmentAllowed({
+			vercelEnv: params.vercelEnv,
+			nodeEnv: params.nodeEnv,
+		})
+	);
+}
+
+/**
+ * Refuses to start when the QA bypass is enabled on production, or when it is
+ * enabled without a strong test secret.
  */
 export function assertTestModeAllowed(params: {
 	testMode: boolean;
 	vercelEnv: string | undefined;
 	nodeEnv: string | undefined;
+	testSecret?: string | undefined;
 }): void {
 	if (!params.testMode) return;
 	if (!isTestModeEnvironmentAllowed(params)) {
 		throw new Error(
 			"AUTH_TEST_MODE must not be enabled in production. Unset it and redeploy.",
+		);
+	}
+	if (!params.testSecret || params.testSecret.length < MIN_TEST_SECRET_LENGTH) {
+		throw new Error(
+			`AUTH_TEST_MODE requires AUTH_TEST_SECRET of at least ${MIN_TEST_SECRET_LENGTH} characters.`,
 		);
 	}
 }

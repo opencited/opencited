@@ -10,11 +10,26 @@ function request(path: string, cookie?: string) {
 
 describe("proxy", () => {
 	it("redirects /app to sign-in without a session cookie", () => {
+		const response = proxy(request("/app"));
+		expect(response.status).toBe(307);
+		expect(response.headers.get("location")).toBe(
+			"http://localhost:3000/sign-in",
+		);
+	});
+
+	it("redirects /app/* to sign-in without a session cookie", () => {
 		const response = proxy(request("/app/dashboard"));
 		expect(response.status).toBe(307);
 		expect(response.headers.get("location")).toBe(
 			"http://localhost:3000/sign-in",
 		);
+	});
+
+	it("does not redirect path prefixes that are not /app", () => {
+		for (const path of ["/apple", "/apps", "/apple/dashboard"]) {
+			const response = proxy(request(path));
+			expect(response.headers.get("x-middleware-next")).toBe("1");
+		}
 	});
 
 	it("redirects /onboarding to sign-in without a session cookie", () => {

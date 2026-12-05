@@ -38,7 +38,7 @@ Runs on every `git commit` via Husky. The `prepare` script in root `package.json
 
 ## Git operations
 
-Agents MUST NOT use `git commit` or `git push`. Git is only to be used for read-only operations (e.g., `git status`, `git diff`, `git log`).
+Agents MUST NOT use `git commit` or `git push` until unless user asked for it in explict message. Git is only to be used for read-only operations (e.g., `git status`, `git diff`, `git log`).
 
 ## Monorepo structure
 
