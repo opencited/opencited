@@ -15,6 +15,25 @@ export {
 	CardContent,
 } from "./card";
 
+export {
+	DropdownMenu,
+	DropdownMenuTrigger,
+	DropdownMenuContent,
+	DropdownMenuItem,
+	DropdownMenuCheckboxItem,
+	DropdownMenuRadioItem,
+	DropdownMenuLabel,
+	DropdownMenuSeparator,
+	DropdownMenuShortcut,
+	DropdownMenuGroup,
+	DropdownMenuPortal,
+	DropdownMenuSub,
+	DropdownMenuSubContent,
+	DropdownMenuSubTrigger,
+	DropdownMenuRadioGroup,
+} from "./dropdown-menu";
+export { Avatar, AvatarImage, AvatarFallback } from "./avatar";
+export { Alert, AlertTitle, AlertDescription } from "./alert";
 export { Input } from "./input";
 export { Textarea } from "./textarea";
 export { Label } from "./label";

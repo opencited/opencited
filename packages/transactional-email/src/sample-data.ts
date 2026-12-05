@@ -23,3 +23,16 @@ export const sampleVerification = {
 	domain: "convoform.com",
 	code: "482913",
 };
+
+export const sampleMagicLink = {
+	email: "owner@example.com",
+	url: "https://opencited.com/api/auth/magic-link/verify?token=sample-token",
+};
+
+export const sampleOrganizationInvitation = {
+	email: "teammate@example.com",
+	organizationName: "Acme CRM",
+	inviterName: "Ada Lovelace",
+	inviterEmail: "ada@example.com",
+	inviteLink: "https://opencited.com/accept-invitation/sample-invitation-id",
+};

@@ -71,3 +71,20 @@ export function buildVerificationPlainText(params: {
 		: "";
 	return `Your verification code for ${params.domain} is ${params.code}. It expires in 10 minutes.${shareLine}\n\nIf you didn't request this, you can ignore this email.`;
 }
+
+export function buildMagicLinkPlainText(params: {
+	email: string;
+	url: string;
+}): string {
+	return `Sign in to OpenCited as ${params.email}:\n\n${params.url}\n\nThis link expires in 5 minutes and can only be used once. Do not share it.\n\nIf you didn't request this, you can ignore this email.`;
+}
+
+export function buildOrganizationInvitationPlainText(params: {
+	email: string;
+	organizationName: string;
+	inviterName: string;
+	inviterEmail: string;
+	inviteLink: string;
+}): string {
+	return `${params.inviterName} (${params.inviterEmail}) invited you to join ${params.organizationName} on OpenCited as ${params.email}.\n\nReview the invitation:\n${params.inviteLink}\n\nSign in with this email address to accept or decline. The invitation expires in 48 hours.\n\nIf you weren't expecting this, you can ignore this email.`;
+}

@@ -15,14 +15,14 @@ export const updateDomainProjectContextSchema = baseActionContextSchema;
 export const updateDomainProjectAction = async (params: {
 	input: z.infer<typeof updateDomainProjectInputSchema>;
 	ctx: z.infer<typeof updateDomainProjectContextSchema>;
-	clerkOrganizationId: string;
+	organizationId: string;
 }) => {
-	const { input, ctx, clerkOrganizationId } = params;
+	const { input, ctx, organizationId } = params;
 
 	const result = await ctx.db
 		.update(domainProjectTable)
 		.set(input)
-		.where(eq(domainProjectTable.clerkOrganizationId, clerkOrganizationId))
+		.where(eq(domainProjectTable.organizationId, organizationId))
 		.returning();
 
 	if (!result[0]) {
@@ -38,7 +38,7 @@ export const updateDomainProjectAction = async (params: {
 export const updateDomainProjectHandler = async (params: {
 	input: z.infer<typeof updateDomainProjectInputSchema>;
 	ctx: z.infer<typeof updateDomainProjectContextSchema>;
-	clerkOrganizationId: string;
+	organizationId: string;
 }) => {
 	return updateDomainProjectAction(params);
 };

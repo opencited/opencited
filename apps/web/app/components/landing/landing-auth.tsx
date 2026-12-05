@@ -1,6 +1,6 @@
 "use client";
 
-import { ClerkProvider, useAuth } from "@clerk/nextjs";
+import { authClient } from "@opencited/auth/client";
 import { buttonVariants } from "@opencited/ui";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
@@ -8,19 +8,15 @@ import type { ReactNode } from "react";
 import { DASHBOARD_URL, getStartedUrl, SIGN_IN_URL } from "./landing-links";
 
 /**
- * Client-side Clerk state for the static landing page.
+ * Browser-only session state for the static landing page.
  *
  * The homepage must stay statically rendered, so the session is read in the
- * browser. Both links render the same text and size before Clerk loads; only
- * the href (and the account label) change, so there is no layout shift.
+ * browser. Both links render the same text and size before the session loads;
+ * only the href (and the account label) change, so there is no layout shift.
  */
-export function LandingAuthProvider({ children }: { children: ReactNode }) {
-	return <ClerkProvider>{children}</ClerkProvider>;
-}
-
 export function useSignedIn(): boolean {
-	const { isLoaded, isSignedIn } = useAuth();
-	return isLoaded && isSignedIn === true;
+	const { data, isPending } = authClient.useSession();
+	return !isPending && data != null;
 }
 
 type MarketingButtonSize = "marketing" | "marketing-sm";

@@ -9,7 +9,7 @@ import { id, createdAt, updatedAt } from "./common-fields";
 
 export const domainProjectTable = pgTable("domain_project", {
 	id: id,
-	clerkOrganizationId: text("clerk_organization_id"),
+	organizationId: text("organization_id"),
 	domain: text("domain").notNull(),
 	name: text("name"),
 	aliases: jsonb("aliases").default("[]"),

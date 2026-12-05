@@ -11,7 +11,7 @@ OpenCited is MIT licensed, self-hostable, and puts no limits on workspaces, doma
 - **Runtime**: Bun 1.3.10, Node 24.14.1
 - **Framework**: Next.js 16 (App Router)
 - **UI**: React 19, Tailwind CSS v4, shadcn/ui
-- **Auth**: Clerk
+- **Auth**: Better Auth (Google OAuth + email magic link)
 - **Database**: Neon Postgres (serverless)
 - **Job Queue**: BullMQ + Valkey (Redis fork)
 - **Browser Automation**: Playwright (Chromium)
@@ -21,7 +21,7 @@ OpenCited is MIT licensed, self-hostable, and puts no limits on workspaces, doma
 
 ### Apps
 
-- `apps/web` — Next.js 16 web application with Clerk authentication
+- `apps/web` — Next.js 16 web application with Better Auth authentication
 - `apps/worker` — BullMQ worker process for background jobs (browser crawling, AI analysis)
 
 ### Packages
@@ -30,6 +30,7 @@ OpenCited is MIT licensed, self-hostable, and puts no limits on workspaces, doma
 - `@opencited/queue` — BullMQ job registry and dispatch (shared between tRPC and worker)
 - `@opencited/actions` — Reusable database action functions
 - `@opencited/db` — Drizzle ORM + Neon Postgres
+- `@opencited/auth` — Better Auth server/client (Google OAuth, magic link, organizations)
 - `@opencited/trpc` — tRPC server and client
 - `@opencited/browser-crawler` — Playwright-based browser automation
 - `@opencited/crawler` — Sitemap fetching and parsing
@@ -119,9 +120,18 @@ Create a `.env.local` file in the root directory:
 # Database
 DATABASE_URL="postgresql://..."
 
-# Clerk Authentication
-NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY="pk_..."
-CLERK_SECRET_KEY="sk_..."
+# Better Auth (Google OAuth + email magic link)
+BETTER_AUTH_SECRET="..."          # random, at least 32 characters
+BETTER_AUTH_URL="http://localhost:3000"
+GOOGLE_CLIENT_ID="..."            # optional; Google sign-in needs both Google values
+GOOGLE_CLIENT_SECRET="..."
+AUTH_FROM_EMAIL="..."             # optional; falls back to SCAN_FROM_EMAIL
+
+# Email delivery (magic links + invitations)
+RESEND_API_KEY="re_..."
+SCAN_FROM_EMAIL="onboarding@resend.dev"
+# Magic-link delivery needs a verified sending domain in Resend.
+# Set AUTH_FROM_EMAIL or SCAN_FROM_EMAIL to an address on that domain.
 
 # Redis (for BullMQ worker)
 REDIS_URL="redis://localhost:6379"
@@ -176,7 +186,7 @@ OpenCited consists of two main services:
 |---------|---------|---------|
 | **Postgres** | Database | Neon (recommended), Supabase, or self-hosted Postgres |
 | **Redis** | Job queue | Valkey (self-hosted via Docker), or any Redis-compatible service |
-| **Auth** | Authentication | Clerk (required for open-source version) |
+| **Auth** | Authentication | Better Auth (Google OAuth + email magic link) |
 | **LLM API** | AI analysis | OpenAI, Groq, or any OpenAI-compatible API |
 
 ### Deploying the Web App

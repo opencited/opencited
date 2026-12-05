@@ -32,16 +32,14 @@ export const {action}Handler = async (params) => { ... }  // wraps action
 
 ## Pattern: Routers
 
-Routers handle auth (Clerk) and pass necessary IDs to handlers.
+Routers read auth state from the tRPC context (`ctx.userId`, `ctx.orgId`) and pass necessary IDs to handlers.
 
 ```typescript
 export const {resource}Router = createTRPCRouter({
-  create: publicProcedure
+  create: orgOnlyProcedure
     .input(createInputSchema)
     .mutation(async ({ ctx, input }) => {
-      const { orgId } = await auth();
-      if (!orgId) throw new TRPCError({ code: "UNAUTHORIZED" });
-      return createHandler({ input, ctx, orgId });
+      return createHandler({ input, ctx, orgId: ctx.orgId });
     }),
 });
 ```

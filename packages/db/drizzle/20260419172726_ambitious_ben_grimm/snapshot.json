@@ -1,28 +1,135 @@
 {
-	"version": "8",
+	"type": "base",
+	"version": "10",
 	"dialect": "postgres",
 	"id": "48bec6b2-40fb-4763-8e9e-02b873118737",
 	"prevIds": ["00000000-0000-0000-0000-000000000000"],
+	"footprints": [
+		{
+			"statementType": "create_table",
+			"statementTarget": ["table", "public", "domain_project"],
+			"writes": [
+				"s|tbl|public.domain_project",
+				"n|tbl|public.domain_project",
+				"e|tbl|public.domain_project",
+				"n|rel|public.domain_project",
+				"n|type|public.domain_project",
+				"n|rel|public.domain_project_pkey",
+				"n|rel|public.domain_project_id_key"
+			],
+			"reads": ["n|sch|public"]
+		},
+		{
+			"statementType": "create_table",
+			"statementTarget": ["table", "public", "sitemap"],
+			"writes": [
+				"s|tbl|public.sitemap",
+				"n|tbl|public.sitemap",
+				"e|tbl|public.sitemap",
+				"n|rel|public.sitemap",
+				"n|type|public.sitemap",
+				"n|rel|public.sitemap_pkey",
+				"n|rel|public.sitemap_id_key"
+			],
+			"reads": ["n|sch|public"]
+		},
+		{
+			"statementType": "create_table",
+			"statementTarget": ["table", "public", "sitemap_url"],
+			"writes": [
+				"s|tbl|public.sitemap_url",
+				"n|tbl|public.sitemap_url",
+				"e|tbl|public.sitemap_url",
+				"n|rel|public.sitemap_url",
+				"n|type|public.sitemap_url",
+				"n|rel|public.sitemap_url_pkey",
+				"n|rel|public.sitemap_url_id_key"
+			],
+			"reads": ["n|sch|public"]
+		},
+		{
+			"statementType": "create_index",
+			"statementTarget": [
+				"index",
+				"public",
+				"sitemap",
+				"sitemap_domain_project_url_unique"
+			],
+			"writes": [
+				"s|idx|public.sitemap_domain_project_url_unique",
+				"n|idx|public.sitemap_domain_project_url_unique",
+				"e|idx|public.sitemap_domain_project_url_unique",
+				"n|rel|public.sitemap_domain_project_url_unique"
+			],
+			"reads": [
+				"n|tbl|public.sitemap",
+				"n|sch|public",
+				"n|col|public.sitemap.domain_project_id",
+				"n|col|public.sitemap.url"
+			]
+		},
+		{
+			"statementType": "create_fk",
+			"statementTarget": ["table", "public", "sitemap"],
+			"writes": [
+				"s|fk|public.sitemap.sitemap_domain_project_id_domain_project_id_fkey",
+				"n|fk|public.sitemap.sitemap_domain_project_id_domain_project_id_fkey",
+				"e|fk|public.sitemap.sitemap_domain_project_id_domain_project_id_fkey",
+				"n|con|public.sitemap.sitemap_domain_project_id_domain_project_id_fkey"
+			],
+			"reads": [
+				"n|tbl|public.sitemap",
+				"n|sch|public",
+				"n|tbl|public.domain_project",
+				"n|sch|public",
+				"n|col|public.sitemap.domain_project_id",
+				"n|col|public.domain_project.id",
+				"e|uniqueness|public.domain_project.id"
+			]
+		},
+		{
+			"statementType": "create_fk",
+			"statementTarget": ["table", "public", "sitemap_url"],
+			"writes": [
+				"s|fk|public.sitemap_url.sitemap_url_sitemap_id_sitemap_id_fkey",
+				"n|fk|public.sitemap_url.sitemap_url_sitemap_id_sitemap_id_fkey",
+				"e|fk|public.sitemap_url.sitemap_url_sitemap_id_sitemap_id_fkey",
+				"n|con|public.sitemap_url.sitemap_url_sitemap_id_sitemap_id_fkey"
+			],
+			"reads": [
+				"n|tbl|public.sitemap_url",
+				"n|sch|public",
+				"n|tbl|public.sitemap",
+				"n|sch|public",
+				"n|col|public.sitemap_url.sitemap_id",
+				"n|col|public.sitemap.id",
+				"e|uniqueness|public.sitemap.id"
+			]
+		}
+	],
 	"ddl": [
 		{
-			"isRlsEnabled": false,
+			"schema": "public",
 			"name": "domain_project",
-			"entityType": "tables",
-			"schema": "public"
+			"isRlsEnabled": false,
+			"entityType": "tables"
 		},
 		{
-			"isRlsEnabled": false,
+			"schema": "public",
 			"name": "sitemap",
-			"entityType": "tables",
-			"schema": "public"
-		},
-		{
 			"isRlsEnabled": false,
+			"entityType": "tables"
+		},
+		{
+			"schema": "public",
 			"name": "sitemap_url",
-			"entityType": "tables",
-			"schema": "public"
+			"isRlsEnabled": false,
+			"entityType": "tables"
 		},
 		{
+			"schema": "public",
+			"table": "domain_project",
+			"name": "id",
 			"type": "text",
 			"typeSchema": null,
 			"notNull": true,
@@ -30,38 +137,12 @@
 			"default": null,
 			"generated": null,
 			"identity": null,
-			"name": "id",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "domain_project"
+			"entityType": "columns"
 		},
 		{
-			"type": "text",
-			"typeSchema": null,
-			"notNull": false,
-			"dimensions": 0,
-			"default": null,
-			"generated": null,
-			"identity": null,
+			"schema": "public",
+			"table": "domain_project",
 			"name": "clerk_organization_id",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "domain_project"
-		},
-		{
-			"type": "text",
-			"typeSchema": null,
-			"notNull": true,
-			"dimensions": 0,
-			"default": null,
-			"generated": null,
-			"identity": null,
-			"name": "domain",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "domain_project"
-		},
-		{
 			"type": "text",
 			"typeSchema": null,
 			"notNull": false,
@@ -69,25 +150,38 @@
 			"default": null,
 			"generated": null,
 			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "domain_project",
+			"name": "domain",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "domain_project",
 			"name": "logo_url",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "domain_project"
-		},
-		{
-			"type": "timestamp with time zone",
+			"type": "text",
 			"typeSchema": null,
-			"notNull": true,
+			"notNull": false,
 			"dimensions": 0,
-			"default": "now()",
+			"default": null,
 			"generated": null,
 			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "domain_project",
 			"name": "created_at",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "domain_project"
-		},
-		{
 			"type": "timestamp with time zone",
 			"typeSchema": null,
 			"notNull": true,
@@ -95,25 +189,25 @@
 			"default": "now()",
 			"generated": null,
 			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "domain_project",
 			"name": "updated_at",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "domain_project"
-		},
-		{
-			"type": "text",
+			"type": "timestamp with time zone",
 			"typeSchema": null,
 			"notNull": true,
 			"dimensions": 0,
-			"default": null,
+			"default": "now()",
 			"generated": null,
 			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "sitemap",
 			"name": "id",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "sitemap"
-		},
-		{
 			"type": "text",
 			"typeSchema": null,
 			"notNull": true,
@@ -121,12 +215,12 @@
 			"default": null,
 			"generated": null,
 			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "sitemap",
 			"name": "domain_project_id",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "sitemap"
-		},
-		{
 			"type": "text",
 			"typeSchema": null,
 			"notNull": true,
@@ -134,12 +228,25 @@
 			"default": null,
 			"generated": null,
 			"identity": null,
-			"name": "url",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "sitemap"
+			"entityType": "columns"
 		},
 		{
+			"schema": "public",
+			"table": "sitemap",
+			"name": "url",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "sitemap",
+			"name": "status",
 			"type": "text",
 			"typeSchema": null,
 			"notNull": true,
@@ -147,12 +254,12 @@
 			"default": "'pending'",
 			"generated": null,
 			"identity": null,
-			"name": "status",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "sitemap"
+			"entityType": "columns"
 		},
 		{
+			"schema": "public",
+			"table": "sitemap",
+			"name": "url_count",
 			"type": "integer",
 			"typeSchema": null,
 			"notNull": true,
@@ -160,12 +267,12 @@
 			"default": "0",
 			"generated": null,
 			"identity": null,
-			"name": "url_count",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "sitemap"
+			"entityType": "columns"
 		},
 		{
+			"schema": "public",
+			"table": "sitemap",
+			"name": "last_crawl_error",
 			"type": "text",
 			"typeSchema": null,
 			"notNull": false,
@@ -173,12 +280,12 @@
 			"default": null,
 			"generated": null,
 			"identity": null,
-			"name": "last_crawl_error",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "sitemap"
+			"entityType": "columns"
 		},
 		{
+			"schema": "public",
+			"table": "sitemap",
+			"name": "source",
 			"type": "text",
 			"typeSchema": null,
 			"notNull": true,
@@ -186,25 +293,12 @@
 			"default": "'manual'",
 			"generated": null,
 			"identity": null,
-			"name": "source",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "sitemap"
+			"entityType": "columns"
 		},
 		{
-			"type": "timestamp with time zone",
-			"typeSchema": null,
-			"notNull": true,
-			"dimensions": 0,
-			"default": "now()",
-			"generated": null,
-			"identity": null,
+			"schema": "public",
+			"table": "sitemap",
 			"name": "created_at",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "sitemap"
-		},
-		{
 			"type": "timestamp with time zone",
 			"typeSchema": null,
 			"notNull": true,
@@ -212,25 +306,25 @@
 			"default": "now()",
 			"generated": null,
 			"identity": null,
-			"name": "updated_at",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "sitemap"
+			"entityType": "columns"
 		},
 		{
-			"type": "text",
+			"schema": "public",
+			"table": "sitemap",
+			"name": "updated_at",
+			"type": "timestamp with time zone",
 			"typeSchema": null,
 			"notNull": true,
 			"dimensions": 0,
-			"default": null,
+			"default": "now()",
 			"generated": null,
 			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "sitemap_url",
 			"name": "id",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "sitemap_url"
-		},
-		{
 			"type": "text",
 			"typeSchema": null,
 			"notNull": true,
@@ -238,12 +332,12 @@
 			"default": null,
 			"generated": null,
 			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "sitemap_url",
 			"name": "sitemap_id",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "sitemap_url"
-		},
-		{
 			"type": "text",
 			"typeSchema": null,
 			"notNull": true,
@@ -251,25 +345,25 @@
 			"default": null,
 			"generated": null,
 			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "sitemap_url",
 			"name": "url",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "sitemap_url"
-		},
-		{
 			"type": "text",
 			"typeSchema": null,
-			"notNull": false,
+			"notNull": true,
 			"dimensions": 0,
 			"default": null,
 			"generated": null,
 			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "sitemap_url",
 			"name": "lastmod",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "sitemap_url"
-		},
-		{
 			"type": "text",
 			"typeSchema": null,
 			"notNull": false,
@@ -277,12 +371,12 @@
 			"default": null,
 			"generated": null,
 			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "sitemap_url",
 			"name": "changefreq",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "sitemap_url"
-		},
-		{
 			"type": "text",
 			"typeSchema": null,
 			"notNull": false,
@@ -290,25 +384,25 @@
 			"default": null,
 			"generated": null,
 			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "sitemap_url",
 			"name": "priority",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "sitemap_url"
-		},
-		{
-			"type": "timestamp with time zone",
+			"type": "text",
 			"typeSchema": null,
-			"notNull": true,
+			"notNull": false,
 			"dimensions": 0,
-			"default": "now()",
+			"default": null,
 			"generated": null,
 			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "sitemap_url",
 			"name": "created_at",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "sitemap_url"
-		},
-		{
 			"type": "timestamp with time zone",
 			"typeSchema": null,
 			"notNull": true,
@@ -316,12 +410,25 @@
 			"default": "now()",
 			"generated": null,
 			"identity": null,
-			"name": "updated_at",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "sitemap_url"
+			"entityType": "columns"
 		},
 		{
+			"schema": "public",
+			"table": "sitemap_url",
+			"name": "updated_at",
+			"type": "timestamp with time zone",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": "now()",
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "sitemap",
+			"name": "sitemap_domain_project_url_unique",
 			"nameExplicit": true,
 			"columns": [
 				{
@@ -343,13 +450,12 @@
 			"where": null,
 			"with": "",
 			"method": "btree",
-			"concurrently": false,
-			"name": "sitemap_domain_project_url_unique",
-			"entityType": "indexes",
-			"schema": "public",
-			"table": "sitemap"
+			"entityType": "indexes"
 		},
 		{
+			"schema": "public",
+			"table": "sitemap",
+			"name": "sitemap_domain_project_id_domain_project_id_fkey",
 			"nameExplicit": false,
 			"columns": ["domain_project_id"],
 			"schemaTo": "public",
@@ -357,12 +463,12 @@
 			"columnsTo": ["id"],
 			"onUpdate": "NO ACTION",
 			"onDelete": "NO ACTION",
-			"name": "sitemap_domain_project_id_domain_project_id_fkey",
-			"entityType": "fks",
-			"schema": "public",
-			"table": "sitemap"
+			"entityType": "fks"
 		},
 		{
+			"schema": "public",
+			"table": "sitemap_url",
+			"name": "sitemap_url_sitemap_id_sitemap_id_fkey",
 			"nameExplicit": false,
 			"columns": ["sitemap_id"],
 			"schemaTo": "public",
@@ -370,62 +476,58 @@
 			"columnsTo": ["id"],
 			"onUpdate": "NO ACTION",
 			"onDelete": "NO ACTION",
-			"name": "sitemap_url_sitemap_id_sitemap_id_fkey",
-			"entityType": "fks",
-			"schema": "public",
-			"table": "sitemap_url"
+			"entityType": "fks"
 		},
 		{
-			"columns": ["id"],
-			"nameExplicit": false,
+			"schema": "public",
+			"table": "domain_project",
 			"name": "domain_project_pkey",
-			"schema": "public",
-			"table": "domain_project",
+			"columns": ["id"],
+			"nameExplicit": false,
 			"entityType": "pks"
 		},
 		{
-			"columns": ["id"],
-			"nameExplicit": false,
+			"schema": "public",
+			"table": "sitemap",
 			"name": "sitemap_pkey",
-			"schema": "public",
-			"table": "sitemap",
+			"columns": ["id"],
+			"nameExplicit": false,
 			"entityType": "pks"
 		},
 		{
-			"columns": ["id"],
-			"nameExplicit": false,
-			"name": "sitemap_url_pkey",
 			"schema": "public",
 			"table": "sitemap_url",
+			"name": "sitemap_url_pkey",
+			"columns": ["id"],
+			"nameExplicit": false,
 			"entityType": "pks"
 		},
 		{
-			"nameExplicit": false,
-			"columns": ["id"],
-			"nullsNotDistinct": false,
-			"name": "domain_project_id_key",
 			"schema": "public",
 			"table": "domain_project",
-			"entityType": "uniques"
-		},
-		{
+			"name": "domain_project_id_key",
 			"nameExplicit": false,
 			"columns": ["id"],
 			"nullsNotDistinct": false,
-			"name": "sitemap_id_key",
+			"entityType": "uniques"
+		},
+		{
 			"schema": "public",
 			"table": "sitemap",
-			"entityType": "uniques"
-		},
-		{
+			"name": "sitemap_id_key",
 			"nameExplicit": false,
 			"columns": ["id"],
 			"nullsNotDistinct": false,
-			"name": "sitemap_url_id_key",
+			"entityType": "uniques"
+		},
+		{
 			"schema": "public",
 			"table": "sitemap_url",
+			"name": "sitemap_url_id_key",
+			"nameExplicit": false,
+			"columns": ["id"],
+			"nullsNotDistinct": false,
 			"entityType": "uniques"
 		}
-	],
-	"renames": []
+	]
 }

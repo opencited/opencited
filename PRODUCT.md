@@ -28,7 +28,7 @@ OpenCited's claim that a neighboring product could not truthfully copy: **open s
 
 - Users run prompt queries against answer engines; crawls execute in a background worker (BullMQ) via browser automation, so the web app is a workspace that dispatches and reviews jobs, not a real-time feed.
 - Crawls may require proxies and per-provider rate limits; results arrive asynchronously and are reviewed later.
-- Technical setup is part of the product: self-hosting (Postgres, Redis/Valkey, Clerk auth, LLM API key), Docker for the worker, Bun for development.
+- Technical setup is part of the product: self-hosting (Postgres, Redis/Valkey, Better Auth with Google OAuth and email magic link, LLM API key), Docker for the worker, Bun for development.
 - Documentation and specs live in-repo: `README.md`, `CONTEXT.md` glossary, `docs/adr/`, `docs/agents/visibility-score.md`.
 - Evaluation happens in the open: GitHub repo and self-host guide.
 
@@ -39,7 +39,7 @@ OpenCited's claim that a neighboring product could not truthfully copy: **open s
 - Multi-provider crawl architecture (Perplexity and ChatGPT live; Claude, Gemini, AI Overviews planned) behind a strategy/factory pattern.
 - AI Visibility Score 0–100: `0.35·mention + 0.25·position + 0.20·citation + 0.10·sentiment + 0.10·coMention`, computed per-crawl, per-prompt, and peer-normalised per brand per engine.
 - One organization = one `domainProject` = one brand (1:1:1); all feature data is scoped to it.
-- Auth is Clerk (required in the open-source version).
+- Auth is Better Auth: Google OAuth and email magic link, with the organization plugin for multi-org workspaces.
 
 **Constraints:**
 - Bun + Next.js 16 + Drizzle/Neon Postgres + BullMQ/Valkey + Playwright worker; deployable to Vercel/Railway/self-hosted, worker needs Docker.

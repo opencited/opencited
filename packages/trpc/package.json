@@ -16,12 +16,11 @@
 	},
 	"devDependencies": {
 		"@opencited/typescript-config": "workspace:*",
-		"@clerk/nextjs": "catalog:",
 		"typescript": "catalog:"
 	},
 	"dependencies": {
-		"@clerk/nextjs": "catalog:",
 		"@opencited/actions": "workspace:*",
+		"@opencited/auth": "workspace:*",
 		"@opencited/db": "workspace:*",
 		"@opencited/queue": "workspace:*",
 		"@opencited/scanner": "workspace:*",

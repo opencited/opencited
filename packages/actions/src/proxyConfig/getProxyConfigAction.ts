@@ -15,14 +15,14 @@ export const getProxyConfigContextSchema = baseActionContextSchema;
 export const getProxyConfigAction = async (params: {
 	input: z.infer<typeof getProxyConfigInputSchema>;
 	ctx: z.infer<typeof getProxyConfigContextSchema>;
-	clerkOrganizationId: string;
+	organizationId: string;
 }) => {
-	const { ctx, clerkOrganizationId } = params;
+	const { ctx, organizationId } = params;
 
 	const domainProject = await ctx.db
 		.select({ id: domainProjectTable.id })
 		.from(domainProjectTable)
-		.where(eq(domainProjectTable.clerkOrganizationId, clerkOrganizationId));
+		.where(eq(domainProjectTable.organizationId, organizationId));
 
 	if (!domainProject[0]) {
 		throw new TRPCError({
@@ -42,7 +42,7 @@ export const getProxyConfigAction = async (params: {
 export const getProxyConfigHandler = async (params: {
 	input: z.infer<typeof getProxyConfigInputSchema>;
 	ctx: z.infer<typeof getProxyConfigContextSchema>;
-	clerkOrganizationId: string;
+	organizationId: string;
 }) => {
 	return getProxyConfigAction(params);
 };

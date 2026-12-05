@@ -112,7 +112,7 @@ app/
 
 - Pages use `PageShell` for consistent layout
 - Data fetching via tRPC hooks (`useTRPC()`)
-- Auth state from Clerk (`useUser()`)
+- Auth state from Better Auth (`authClient.useSession()`, `useListOrganizations()`, `useActiveOrganization()` from `@opencited/auth/client`)
 
 ### Keyboard Shortcuts
 

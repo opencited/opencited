@@ -4,7 +4,7 @@ import { createContext, useContext } from "react";
 
 type DomainProject = {
 	id: string;
-	clerkOrganizationId: string | null;
+	organizationId: string | null;
 	domain: string;
 	name: string | null;
 	aliases: unknown;

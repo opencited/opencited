@@ -1,0 +1,40 @@
+{
+	"name": "@opencited/auth",
+	"version": "0.0.0",
+	"private": true,
+	"type": "module",
+	"main": "./src/index.ts",
+	"types": "./src/index.ts",
+	"exports": {
+		".": "./src/index.ts",
+		"./client": "./src/client.ts",
+		"./env": "./src/env.ts",
+		"./test-sign-in": "./src/test-sign-in.ts"
+	},
+	"scripts": {
+		"tsc": "tsc --noEmit",
+		"test": "bun test"
+	},
+	"dependencies": {
+		"@better-auth/drizzle-adapter": "catalog:",
+		"@opencited/db": "workspace:*",
+		"@opencited/logger": "workspace:*",
+		"@opencited/transactional-email": "workspace:*",
+		"@t3-oss/env-core": "catalog:",
+		"better-auth": "catalog:",
+		"drizzle-orm": "catalog:",
+		"resend": "catalog:",
+		"zod": "catalog:"
+	},
+	"peerDependencies": {
+		"react": "catalog:"
+	},
+	"devDependencies": {
+		"@opencited/typescript-config": "workspace:*",
+		"@types/node": "catalog:",
+		"@types/react": "catalog:",
+		"bun-types": "catalog:",
+		"react": "catalog:",
+		"typescript": "catalog:"
+	}
+}

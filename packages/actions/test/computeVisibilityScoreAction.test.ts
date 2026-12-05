@@ -59,7 +59,7 @@ const crawl = {
 
 const project = {
 	id: "dp-1",
-	clerkOrganizationId: null,
+	organizationId: null,
 	domain: "mybrand.com",
 	name: "MyBrand",
 	aliases: ["MyBrand Inc"],

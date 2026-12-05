@@ -51,7 +51,7 @@ export const sitemapRouter = createTRPCRouter({
 		.input(sitemapListInputSchema)
 		.output(sitemapListOutputSchema)
 		.query(async ({ ctx }) => {
-			return sitemapListHandler({ input: {}, ctx });
+			return sitemapListHandler({ input: {}, ctx, orgId: ctx.orgId });
 		}),
 
 	delete: orgProtectedProcedure
@@ -92,6 +92,6 @@ export const sitemapRouter = createTRPCRouter({
 	getUrlCount: orgProtectedProcedure
 		.output(sitemapUrlGetCountOutputSchema)
 		.query(async ({ ctx }) => {
-			return sitemapUrlGetCountHandler({ ctx });
+			return sitemapUrlGetCountHandler({ ctx, orgId: ctx.orgId });
 		}),
 });

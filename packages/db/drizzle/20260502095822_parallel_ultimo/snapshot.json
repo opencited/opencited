@@ -1,958 +1,758 @@
 {
-	"version": "8",
+	"type": "diff",
+	"version": "10",
 	"dialect": "postgres",
 	"id": "d6f82572-548c-4946-a87b-54ac4d99c93a",
 	"prevIds": ["48bec6b2-40fb-4763-8e9e-02b873118737"],
-	"ddl": [
-		{
-			"isRlsEnabled": false,
-			"name": "domain_project",
-			"entityType": "tables",
-			"schema": "public"
-		},
-		{
-			"isRlsEnabled": false,
-			"name": "sitemap",
-			"entityType": "tables",
-			"schema": "public"
-		},
-		{
-			"isRlsEnabled": false,
-			"name": "sitemap_url",
-			"entityType": "tables",
-			"schema": "public"
-		},
-		{
-			"isRlsEnabled": false,
-			"name": "crawled_page",
-			"entityType": "tables",
-			"schema": "public"
-		},
-		{
-			"isRlsEnabled": false,
-			"name": "page_analysis",
-			"entityType": "tables",
-			"schema": "public"
-		},
-		{
-			"type": "text",
-			"typeSchema": null,
-			"notNull": true,
-			"dimensions": 0,
-			"default": null,
-			"generated": null,
-			"identity": null,
-			"name": "id",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "domain_project"
-		},
-		{
-			"type": "text",
-			"typeSchema": null,
-			"notNull": false,
-			"dimensions": 0,
-			"default": null,
-			"generated": null,
-			"identity": null,
-			"name": "clerk_organization_id",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "domain_project"
-		},
-		{
-			"type": "text",
-			"typeSchema": null,
-			"notNull": true,
-			"dimensions": 0,
-			"default": null,
-			"generated": null,
-			"identity": null,
-			"name": "domain",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "domain_project"
-		},
-		{
-			"type": "text",
-			"typeSchema": null,
-			"notNull": false,
-			"dimensions": 0,
-			"default": null,
-			"generated": null,
-			"identity": null,
-			"name": "logo_url",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "domain_project"
-		},
-		{
-			"type": "timestamp with time zone",
-			"typeSchema": null,
-			"notNull": true,
-			"dimensions": 0,
-			"default": "now()",
-			"generated": null,
-			"identity": null,
-			"name": "created_at",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "domain_project"
-		},
-		{
-			"type": "timestamp with time zone",
-			"typeSchema": null,
-			"notNull": true,
-			"dimensions": 0,
-			"default": "now()",
-			"generated": null,
-			"identity": null,
-			"name": "updated_at",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "domain_project"
-		},
-		{
-			"type": "text",
-			"typeSchema": null,
-			"notNull": true,
-			"dimensions": 0,
-			"default": null,
-			"generated": null,
-			"identity": null,
-			"name": "id",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "sitemap"
-		},
-		{
-			"type": "text",
-			"typeSchema": null,
-			"notNull": true,
-			"dimensions": 0,
-			"default": null,
-			"generated": null,
-			"identity": null,
-			"name": "domain_project_id",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "sitemap"
-		},
-		{
-			"type": "text",
-			"typeSchema": null,
-			"notNull": true,
-			"dimensions": 0,
-			"default": null,
-			"generated": null,
-			"identity": null,
-			"name": "url",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "sitemap"
-		},
-		{
-			"type": "text",
-			"typeSchema": null,
-			"notNull": true,
-			"dimensions": 0,
-			"default": "'pending'",
-			"generated": null,
-			"identity": null,
-			"name": "status",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "sitemap"
-		},
-		{
-			"type": "integer",
-			"typeSchema": null,
-			"notNull": true,
-			"dimensions": 0,
-			"default": "0",
-			"generated": null,
-			"identity": null,
-			"name": "url_count",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "sitemap"
-		},
-		{
-			"type": "text",
-			"typeSchema": null,
-			"notNull": false,
-			"dimensions": 0,
-			"default": null,
-			"generated": null,
-			"identity": null,
-			"name": "last_crawl_error",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "sitemap"
-		},
-		{
-			"type": "text",
-			"typeSchema": null,
-			"notNull": true,
-			"dimensions": 0,
-			"default": "'manual'",
-			"generated": null,
-			"identity": null,
-			"name": "source",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "sitemap"
-		},
-		{
-			"type": "text",
-			"typeSchema": null,
-			"notNull": false,
-			"dimensions": 0,
-			"default": null,
-			"generated": null,
-			"identity": null,
-			"name": "active_crawl_run_id",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "sitemap"
-		},
-		{
-			"type": "timestamp with time zone",
-			"typeSchema": null,
-			"notNull": true,
-			"dimensions": 0,
-			"default": "now()",
-			"generated": null,
-			"identity": null,
-			"name": "created_at",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "sitemap"
-		},
-		{
-			"type": "timestamp with time zone",
-			"typeSchema": null,
-			"notNull": true,
-			"dimensions": 0,
-			"default": "now()",
-			"generated": null,
-			"identity": null,
-			"name": "updated_at",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "sitemap"
-		},
-		{
-			"type": "text",
-			"typeSchema": null,
-			"notNull": true,
-			"dimensions": 0,
-			"default": null,
-			"generated": null,
-			"identity": null,
-			"name": "id",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "sitemap_url"
-		},
-		{
-			"type": "text",
-			"typeSchema": null,
-			"notNull": true,
-			"dimensions": 0,
-			"default": null,
-			"generated": null,
-			"identity": null,
-			"name": "sitemap_id",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "sitemap_url"
-		},
-		{
-			"type": "text",
-			"typeSchema": null,
-			"notNull": true,
-			"dimensions": 0,
-			"default": null,
-			"generated": null,
-			"identity": null,
-			"name": "url",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "sitemap_url"
-		},
-		{
-			"type": "text",
-			"typeSchema": null,
-			"notNull": false,
-			"dimensions": 0,
-			"default": null,
-			"generated": null,
-			"identity": null,
-			"name": "lastmod",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "sitemap_url"
-		},
-		{
-			"type": "text",
-			"typeSchema": null,
-			"notNull": false,
-			"dimensions": 0,
-			"default": null,
-			"generated": null,
-			"identity": null,
-			"name": "changefreq",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "sitemap_url"
-		},
-		{
-			"type": "text",
-			"typeSchema": null,
-			"notNull": false,
-			"dimensions": 0,
-			"default": null,
-			"generated": null,
-			"identity": null,
-			"name": "priority",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "sitemap_url"
-		},
-		{
-			"type": "text",
-			"typeSchema": null,
-			"notNull": false,
-			"dimensions": 0,
-			"default": null,
-			"generated": null,
-			"identity": null,
-			"name": "active_crawl_run_id",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "sitemap_url"
-		},
-		{
-			"type": "timestamp with time zone",
-			"typeSchema": null,
-			"notNull": true,
-			"dimensions": 0,
-			"default": "now()",
-			"generated": null,
-			"identity": null,
-			"name": "created_at",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "sitemap_url"
-		},
-		{
-			"type": "timestamp with time zone",
-			"typeSchema": null,
-			"notNull": true,
-			"dimensions": 0,
-			"default": "now()",
-			"generated": null,
-			"identity": null,
-			"name": "updated_at",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "sitemap_url"
-		},
-		{
-			"type": "text",
-			"typeSchema": null,
-			"notNull": true,
-			"dimensions": 0,
-			"default": null,
-			"generated": null,
-			"identity": null,
-			"name": "id",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "crawled_page"
-		},
-		{
-			"type": "text",
-			"typeSchema": null,
-			"notNull": true,
-			"dimensions": 0,
-			"default": null,
-			"generated": null,
-			"identity": null,
-			"name": "sitemap_url_id",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "crawled_page"
-		},
-		{
-			"type": "text",
-			"typeSchema": null,
-			"notNull": true,
-			"dimensions": 0,
-			"default": null,
-			"generated": null,
-			"identity": null,
-			"name": "url",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "crawled_page"
-		},
-		{
-			"type": "integer",
-			"typeSchema": null,
-			"notNull": false,
-			"dimensions": 0,
-			"default": null,
-			"generated": null,
-			"identity": null,
-			"name": "http_status",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "crawled_page"
-		},
-		{
-			"type": "integer",
-			"typeSchema": null,
-			"notNull": false,
-			"dimensions": 0,
-			"default": null,
-			"generated": null,
-			"identity": null,
-			"name": "content_length",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "crawled_page"
-		},
-		{
-			"type": "text",
-			"typeSchema": null,
-			"notNull": false,
-			"dimensions": 0,
-			"default": null,
-			"generated": null,
-			"identity": null,
-			"name": "fetched_at",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "crawled_page"
-		},
-		{
-			"type": "text",
-			"typeSchema": null,
-			"notNull": false,
-			"dimensions": 0,
-			"default": null,
-			"generated": null,
-			"identity": null,
-			"name": "content_hash",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "crawled_page"
-		},
-		{
-			"type": "text",
-			"typeSchema": null,
-			"notNull": true,
-			"dimensions": 0,
-			"default": "'pending'",
-			"generated": null,
-			"identity": null,
-			"name": "crawl_status",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "crawled_page"
-		},
-		{
-			"type": "text",
-			"typeSchema": null,
-			"notNull": false,
-			"dimensions": 0,
-			"default": null,
-			"generated": null,
-			"identity": null,
-			"name": "fetch_error",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "crawled_page"
-		},
-		{
-			"type": "timestamp with time zone",
-			"typeSchema": null,
-			"notNull": true,
-			"dimensions": 0,
-			"default": "now()",
-			"generated": null,
-			"identity": null,
-			"name": "created_at",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "crawled_page"
-		},
-		{
-			"type": "timestamp with time zone",
-			"typeSchema": null,
-			"notNull": true,
-			"dimensions": 0,
-			"default": "now()",
-			"generated": null,
-			"identity": null,
-			"name": "updated_at",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "crawled_page"
-		},
-		{
-			"type": "text",
-			"typeSchema": null,
-			"notNull": true,
-			"dimensions": 0,
-			"default": null,
-			"generated": null,
-			"identity": null,
-			"name": "id",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "page_analysis"
-		},
-		{
-			"type": "text",
-			"typeSchema": null,
-			"notNull": true,
-			"dimensions": 0,
-			"default": null,
-			"generated": null,
-			"identity": null,
-			"name": "crawled_page_id",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "page_analysis"
-		},
-		{
-			"type": "text",
-			"typeSchema": null,
-			"notNull": false,
-			"dimensions": 0,
-			"default": null,
-			"generated": null,
-			"identity": null,
-			"name": "analyzed_at",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "page_analysis"
-		},
-		{
-			"type": "integer",
-			"typeSchema": null,
-			"notNull": false,
-			"dimensions": 0,
-			"default": null,
-			"generated": null,
-			"identity": null,
-			"name": "word_count",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "page_analysis"
-		},
-		{
-			"type": "text",
-			"typeSchema": null,
-			"notNull": false,
-			"dimensions": 0,
-			"default": null,
-			"generated": null,
-			"identity": null,
-			"name": "text_html_ratio",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "page_analysis"
-		},
-		{
-			"type": "jsonb",
-			"typeSchema": null,
-			"notNull": false,
-			"dimensions": 0,
-			"default": null,
-			"generated": null,
-			"identity": null,
-			"name": "heading_structure",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "page_analysis"
-		},
-		{
-			"type": "integer",
-			"typeSchema": null,
-			"notNull": false,
-			"dimensions": 0,
-			"default": null,
-			"generated": null,
-			"identity": null,
-			"name": "images_total",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "page_analysis"
-		},
-		{
-			"type": "integer",
-			"typeSchema": null,
-			"notNull": false,
-			"dimensions": 0,
-			"default": null,
-			"generated": null,
-			"identity": null,
-			"name": "images_with_alt",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "page_analysis"
-		},
-		{
-			"type": "integer",
-			"typeSchema": null,
-			"notNull": false,
-			"dimensions": 0,
-			"default": null,
-			"generated": null,
-			"identity": null,
-			"name": "internal_links",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "page_analysis"
-		},
-		{
-			"type": "integer",
-			"typeSchema": null,
-			"notNull": false,
-			"dimensions": 0,
-			"default": null,
-			"generated": null,
-			"identity": null,
-			"name": "external_links",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "page_analysis"
-		},
-		{
-			"type": "text",
-			"typeSchema": null,
-			"notNull": false,
-			"dimensions": 0,
-			"default": null,
-			"generated": null,
-			"identity": null,
-			"name": "dom_depth_avg",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "page_analysis"
-		},
-		{
-			"type": "text",
-			"typeSchema": null,
-			"notNull": false,
-			"dimensions": 0,
-			"default": null,
-			"generated": null,
-			"identity": null,
-			"name": "tone",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "page_analysis"
-		},
-		{
-			"type": "text",
-			"typeSchema": null,
-			"notNull": false,
-			"dimensions": 0,
-			"default": null,
-			"generated": null,
-			"identity": null,
-			"name": "sentiment",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "page_analysis"
-		},
-		{
-			"type": "integer",
-			"typeSchema": null,
-			"notNull": false,
-			"dimensions": 0,
-			"default": null,
-			"generated": null,
-			"identity": null,
-			"name": "sentiment_score",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "page_analysis"
-		},
-		{
-			"type": "text",
-			"typeSchema": null,
-			"notNull": false,
-			"dimensions": 0,
-			"default": null,
-			"generated": null,
-			"identity": null,
-			"name": "subjectivity",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "page_analysis"
-		},
-		{
-			"type": "text",
-			"typeSchema": null,
-			"notNull": false,
-			"dimensions": 0,
-			"default": null,
-			"generated": null,
-			"identity": null,
-			"name": "perceived_page_type",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "page_analysis"
-		},
-		{
-			"type": "text",
-			"typeSchema": null,
-			"notNull": false,
-			"dimensions": 0,
-			"default": null,
-			"generated": null,
-			"identity": null,
-			"name": "perceived_intent",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "page_analysis"
-		},
-		{
-			"type": "text",
-			"typeSchema": null,
-			"notNull": false,
-			"dimensions": 0,
-			"default": null,
-			"generated": null,
-			"identity": null,
-			"name": "perceived_audience",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "page_analysis"
-		},
-		{
-			"type": "jsonb",
-			"typeSchema": null,
-			"notNull": false,
-			"dimensions": 0,
-			"default": null,
-			"generated": null,
-			"identity": null,
-			"name": "named_entities",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "page_analysis"
-		},
-		{
-			"type": "text",
-			"typeSchema": null,
-			"notNull": false,
-			"dimensions": 0,
-			"default": null,
-			"generated": null,
-			"identity": null,
-			"name": "verb_tense",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "page_analysis"
-		},
-		{
-			"type": "text",
-			"typeSchema": null,
-			"notNull": false,
-			"dimensions": 0,
-			"default": null,
-			"generated": null,
-			"identity": null,
-			"name": "extracted_text",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "page_analysis"
-		},
-		{
-			"type": "timestamp with time zone",
-			"typeSchema": null,
-			"notNull": true,
-			"dimensions": 0,
-			"default": "now()",
-			"generated": null,
-			"identity": null,
-			"name": "created_at",
-			"entityType": "columns",
-			"schema": "public",
-			"table": "page_analysis"
-		},
-		{
-			"nameExplicit": true,
-			"columns": [
-				{
-					"value": "domain_project_id",
-					"isExpression": false,
-					"asc": true,
-					"nullsFirst": false,
-					"opclass": null
-				},
-				{
-					"value": "url",
-					"isExpression": false,
-					"asc": true,
-					"nullsFirst": false,
-					"opclass": null
-				}
+	"footprints": [
+		{
+			"statementType": "create_table",
+			"statementTarget": ["table", "public", "crawled_page"],
+			"writes": [
+				"s|tbl|public.crawled_page",
+				"n|tbl|public.crawled_page",
+				"e|tbl|public.crawled_page",
+				"n|rel|public.crawled_page",
+				"n|type|public.crawled_page",
+				"n|rel|public.crawled_page_pkey",
+				"n|rel|public.crawled_page_id_key"
 			],
-			"isUnique": true,
-			"where": null,
-			"with": "",
-			"method": "btree",
-			"concurrently": false,
-			"name": "sitemap_domain_project_url_unique",
-			"entityType": "indexes",
-			"schema": "public",
-			"table": "sitemap"
+			"reads": ["n|sch|public"]
 		},
 		{
-			"nameExplicit": false,
-			"columns": ["domain_project_id"],
-			"schemaTo": "public",
-			"tableTo": "domain_project",
-			"columnsTo": ["id"],
-			"onUpdate": "NO ACTION",
-			"onDelete": "NO ACTION",
-			"name": "sitemap_domain_project_id_domain_project_id_fkey",
-			"entityType": "fks",
-			"schema": "public",
-			"table": "sitemap"
+			"statementType": "create_table",
+			"statementTarget": ["table", "public", "page_analysis"],
+			"writes": [
+				"s|tbl|public.page_analysis",
+				"n|tbl|public.page_analysis",
+				"e|tbl|public.page_analysis",
+				"n|rel|public.page_analysis",
+				"n|type|public.page_analysis",
+				"n|rel|public.page_analysis_pkey",
+				"n|rel|public.page_analysis_id_key"
+			],
+			"reads": ["n|sch|public"]
 		},
 		{
-			"nameExplicit": false,
-			"columns": ["sitemap_id"],
-			"schemaTo": "public",
-			"tableTo": "sitemap",
-			"columnsTo": ["id"],
-			"onUpdate": "NO ACTION",
-			"onDelete": "NO ACTION",
-			"name": "sitemap_url_sitemap_id_sitemap_id_fkey",
-			"entityType": "fks",
-			"schema": "public",
-			"table": "sitemap_url"
+			"statementType": "add_column",
+			"statementTarget": ["column", "public", "sitemap", "active_crawl_run_id"],
+			"writes": [
+				"s|col|public.sitemap.active_crawl_run_id",
+				"n|col|public.sitemap.active_crawl_run_id",
+				"e|col|public.sitemap.active_crawl_run_id"
+			],
+			"reads": ["n|tbl|public.sitemap", "n|sch|public"]
 		},
 		{
-			"nameExplicit": false,
-			"columns": ["sitemap_url_id"],
-			"schemaTo": "public",
-			"tableTo": "sitemap_url",
-			"columnsTo": ["id"],
-			"onUpdate": "NO ACTION",
-			"onDelete": "NO ACTION",
-			"name": "crawled_page_sitemap_url_id_sitemap_url_id_fkey",
-			"entityType": "fks",
-			"schema": "public",
-			"table": "crawled_page"
+			"statementType": "add_column",
+			"statementTarget": [
+				"column",
+				"public",
+				"sitemap_url",
+				"active_crawl_run_id"
+			],
+			"writes": [
+				"s|col|public.sitemap_url.active_crawl_run_id",
+				"n|col|public.sitemap_url.active_crawl_run_id",
+				"e|col|public.sitemap_url.active_crawl_run_id"
+			],
+			"reads": ["n|tbl|public.sitemap_url", "n|sch|public"]
 		},
 		{
-			"nameExplicit": false,
-			"columns": ["crawled_page_id"],
-			"schemaTo": "public",
-			"tableTo": "crawled_page",
-			"columnsTo": ["id"],
-			"onUpdate": "NO ACTION",
-			"onDelete": "NO ACTION",
-			"name": "page_analysis_crawled_page_id_crawled_page_id_fkey",
-			"entityType": "fks",
-			"schema": "public",
-			"table": "page_analysis"
+			"statementType": "create_fk",
+			"statementTarget": ["table", "public", "crawled_page"],
+			"writes": [
+				"s|fk|public.crawled_page.crawled_page_sitemap_url_id_sitemap_url_id_fkey",
+				"n|fk|public.crawled_page.crawled_page_sitemap_url_id_sitemap_url_id_fkey",
+				"e|fk|public.crawled_page.crawled_page_sitemap_url_id_sitemap_url_id_fkey",
+				"n|con|public.crawled_page.crawled_page_sitemap_url_id_sitemap_url_id_fkey"
+			],
+			"reads": [
+				"n|tbl|public.crawled_page",
+				"n|sch|public",
+				"n|tbl|public.sitemap_url",
+				"n|sch|public",
+				"n|col|public.crawled_page.sitemap_url_id",
+				"n|col|public.sitemap_url.id",
+				"e|uniqueness|public.sitemap_url.id"
+			]
 		},
 		{
-			"columns": ["id"],
-			"nameExplicit": false,
-			"name": "domain_project_pkey",
-			"schema": "public",
-			"table": "domain_project",
-			"entityType": "pks"
-		},
-		{
-			"columns": ["id"],
-			"nameExplicit": false,
-			"name": "sitemap_pkey",
-			"schema": "public",
-			"table": "sitemap",
-			"entityType": "pks"
-		},
-		{
-			"columns": ["id"],
-			"nameExplicit": false,
-			"name": "sitemap_url_pkey",
-			"schema": "public",
-			"table": "sitemap_url",
-			"entityType": "pks"
-		},
-		{
-			"columns": ["id"],
-			"nameExplicit": false,
-			"name": "crawled_page_pkey",
-			"schema": "public",
-			"table": "crawled_page",
-			"entityType": "pks"
-		},
-		{
-			"columns": ["id"],
-			"nameExplicit": false,
-			"name": "page_analysis_pkey",
-			"schema": "public",
-			"table": "page_analysis",
-			"entityType": "pks"
-		},
-		{
-			"nameExplicit": false,
-			"columns": ["id"],
-			"nullsNotDistinct": false,
-			"name": "domain_project_id_key",
-			"schema": "public",
-			"table": "domain_project",
-			"entityType": "uniques"
-		},
-		{
-			"nameExplicit": false,
-			"columns": ["id"],
-			"nullsNotDistinct": false,
-			"name": "sitemap_id_key",
-			"schema": "public",
-			"table": "sitemap",
-			"entityType": "uniques"
-		},
-		{
-			"nameExplicit": false,
-			"columns": ["id"],
-			"nullsNotDistinct": false,
-			"name": "sitemap_url_id_key",
-			"schema": "public",
-			"table": "sitemap_url",
-			"entityType": "uniques"
-		},
-		{
-			"nameExplicit": false,
-			"columns": ["id"],
-			"nullsNotDistinct": false,
-			"name": "crawled_page_id_key",
-			"schema": "public",
-			"table": "crawled_page",
-			"entityType": "uniques"
-		},
-		{
-			"nameExplicit": false,
-			"columns": ["id"],
-			"nullsNotDistinct": false,
-			"name": "page_analysis_id_key",
-			"schema": "public",
-			"table": "page_analysis",
-			"entityType": "uniques"
+			"statementType": "create_fk",
+			"statementTarget": ["table", "public", "page_analysis"],
+			"writes": [
+				"s|fk|public.page_analysis.page_analysis_crawled_page_id_crawled_page_id_fkey",
+				"n|fk|public.page_analysis.page_analysis_crawled_page_id_crawled_page_id_fkey",
+				"e|fk|public.page_analysis.page_analysis_crawled_page_id_crawled_page_id_fkey",
+				"n|con|public.page_analysis.page_analysis_crawled_page_id_crawled_page_id_fkey"
+			],
+			"reads": [
+				"n|tbl|public.page_analysis",
+				"n|sch|public",
+				"n|tbl|public.crawled_page",
+				"n|sch|public",
+				"n|col|public.page_analysis.crawled_page_id",
+				"n|col|public.crawled_page.id",
+				"e|uniqueness|public.crawled_page.id"
+			]
 		}
 	],
-	"renames": []
+	"deltas": [
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"name": "crawled_page",
+				"isRlsEnabled": false,
+				"entityType": "tables"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"name": "page_analysis",
+				"isRlsEnabled": false,
+				"entityType": "tables"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "sitemap",
+				"name": "active_crawl_run_id",
+				"type": "text",
+				"typeSchema": null,
+				"notNull": false,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "sitemap_url",
+				"name": "active_crawl_run_id",
+				"type": "text",
+				"typeSchema": null,
+				"notNull": false,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "crawled_page",
+				"name": "id",
+				"type": "text",
+				"typeSchema": null,
+				"notNull": true,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "crawled_page",
+				"name": "sitemap_url_id",
+				"type": "text",
+				"typeSchema": null,
+				"notNull": true,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "crawled_page",
+				"name": "url",
+				"type": "text",
+				"typeSchema": null,
+				"notNull": true,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "crawled_page",
+				"name": "http_status",
+				"type": "integer",
+				"typeSchema": null,
+				"notNull": false,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "crawled_page",
+				"name": "content_length",
+				"type": "integer",
+				"typeSchema": null,
+				"notNull": false,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "crawled_page",
+				"name": "fetched_at",
+				"type": "text",
+				"typeSchema": null,
+				"notNull": false,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "crawled_page",
+				"name": "content_hash",
+				"type": "text",
+				"typeSchema": null,
+				"notNull": false,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "crawled_page",
+				"name": "crawl_status",
+				"type": "text",
+				"typeSchema": null,
+				"notNull": true,
+				"dimensions": 0,
+				"default": "'pending'",
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "crawled_page",
+				"name": "fetch_error",
+				"type": "text",
+				"typeSchema": null,
+				"notNull": false,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "crawled_page",
+				"name": "created_at",
+				"type": "timestamp with time zone",
+				"typeSchema": null,
+				"notNull": true,
+				"dimensions": 0,
+				"default": "now()",
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "crawled_page",
+				"name": "updated_at",
+				"type": "timestamp with time zone",
+				"typeSchema": null,
+				"notNull": true,
+				"dimensions": 0,
+				"default": "now()",
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "page_analysis",
+				"name": "id",
+				"type": "text",
+				"typeSchema": null,
+				"notNull": true,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "page_analysis",
+				"name": "crawled_page_id",
+				"type": "text",
+				"typeSchema": null,
+				"notNull": true,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "page_analysis",
+				"name": "analyzed_at",
+				"type": "text",
+				"typeSchema": null,
+				"notNull": false,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "page_analysis",
+				"name": "word_count",
+				"type": "integer",
+				"typeSchema": null,
+				"notNull": false,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "page_analysis",
+				"name": "text_html_ratio",
+				"type": "text",
+				"typeSchema": null,
+				"notNull": false,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "page_analysis",
+				"name": "heading_structure",
+				"type": "jsonb",
+				"typeSchema": null,
+				"notNull": false,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "page_analysis",
+				"name": "images_total",
+				"type": "integer",
+				"typeSchema": null,
+				"notNull": false,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "page_analysis",
+				"name": "images_with_alt",
+				"type": "integer",
+				"typeSchema": null,
+				"notNull": false,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "page_analysis",
+				"name": "internal_links",
+				"type": "integer",
+				"typeSchema": null,
+				"notNull": false,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "page_analysis",
+				"name": "external_links",
+				"type": "integer",
+				"typeSchema": null,
+				"notNull": false,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "page_analysis",
+				"name": "dom_depth_avg",
+				"type": "text",
+				"typeSchema": null,
+				"notNull": false,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "page_analysis",
+				"name": "tone",
+				"type": "text",
+				"typeSchema": null,
+				"notNull": false,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "page_analysis",
+				"name": "sentiment",
+				"type": "text",
+				"typeSchema": null,
+				"notNull": false,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "page_analysis",
+				"name": "sentiment_score",
+				"type": "integer",
+				"typeSchema": null,
+				"notNull": false,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "page_analysis",
+				"name": "subjectivity",
+				"type": "text",
+				"typeSchema": null,
+				"notNull": false,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "page_analysis",
+				"name": "perceived_page_type",
+				"type": "text",
+				"typeSchema": null,
+				"notNull": false,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "page_analysis",
+				"name": "perceived_intent",
+				"type": "text",
+				"typeSchema": null,
+				"notNull": false,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "page_analysis",
+				"name": "perceived_audience",
+				"type": "text",
+				"typeSchema": null,
+				"notNull": false,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "page_analysis",
+				"name": "named_entities",
+				"type": "jsonb",
+				"typeSchema": null,
+				"notNull": false,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "page_analysis",
+				"name": "verb_tense",
+				"type": "text",
+				"typeSchema": null,
+				"notNull": false,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "page_analysis",
+				"name": "extracted_text",
+				"type": "text",
+				"typeSchema": null,
+				"notNull": false,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "page_analysis",
+				"name": "created_at",
+				"type": "timestamp with time zone",
+				"typeSchema": null,
+				"notNull": true,
+				"dimensions": 0,
+				"default": "now()",
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "crawled_page",
+				"name": "crawled_page_sitemap_url_id_sitemap_url_id_fkey",
+				"nameExplicit": false,
+				"columns": ["sitemap_url_id"],
+				"schemaTo": "public",
+				"tableTo": "sitemap_url",
+				"columnsTo": ["id"],
+				"onUpdate": "NO ACTION",
+				"onDelete": "NO ACTION",
+				"entityType": "fks"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "page_analysis",
+				"name": "page_analysis_crawled_page_id_crawled_page_id_fkey",
+				"nameExplicit": false,
+				"columns": ["crawled_page_id"],
+				"schemaTo": "public",
+				"tableTo": "crawled_page",
+				"columnsTo": ["id"],
+				"onUpdate": "NO ACTION",
+				"onDelete": "NO ACTION",
+				"entityType": "fks"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "crawled_page",
+				"name": "crawled_page_pkey",
+				"columns": ["id"],
+				"nameExplicit": false,
+				"entityType": "pks"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "page_analysis",
+				"name": "page_analysis_pkey",
+				"columns": ["id"],
+				"nameExplicit": false,
+				"entityType": "pks"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "crawled_page",
+				"name": "crawled_page_id_key",
+				"nameExplicit": false,
+				"columns": ["id"],
+				"nullsNotDistinct": false,
+				"entityType": "uniques"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "page_analysis",
+				"name": "page_analysis_id_key",
+				"nameExplicit": false,
+				"columns": ["id"],
+				"nullsNotDistinct": false,
+				"entityType": "uniques"
+			}
+		}
+	]
 }

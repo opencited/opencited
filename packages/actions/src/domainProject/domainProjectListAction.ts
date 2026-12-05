@@ -9,21 +9,21 @@ export const listDomainProjectContextSchema = baseActionContextSchema;
 
 export const listDomainProjectAction = async (params: {
 	ctx: z.infer<typeof listDomainProjectContextSchema>;
-	clerkOrganizationId: string;
+	organizationId: string;
 }) => {
-	const { ctx, clerkOrganizationId } = params;
+	const { ctx, organizationId } = params;
 
 	const result = await ctx.db
 		.select()
 		.from(domainProjectTable)
-		.where(eq(domainProjectTable.clerkOrganizationId, clerkOrganizationId));
+		.where(eq(domainProjectTable.organizationId, organizationId));
 
 	return result;
 };
 
 export const listDomainProjectHandler = async (params: {
 	ctx: z.infer<typeof listDomainProjectContextSchema>;
-	clerkOrganizationId: string;
+	organizationId: string;
 }) => {
 	return listDomainProjectAction(params);
 };

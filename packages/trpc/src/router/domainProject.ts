@@ -31,7 +31,7 @@ export const domainProjectRouter = createTRPCRouter({
 		.mutation(async ({ ctx, input }) => {
 			const existing = await getDomainProjectHandler({
 				ctx,
-				clerkOrganizationId: ctx.orgId,
+				organizationId: ctx.orgId,
 			});
 			if (existing) {
 				throw new TRPCError({
@@ -41,7 +41,7 @@ export const domainProjectRouter = createTRPCRouter({
 			}
 
 			return createDomainProjectHandler({
-				input: { ...input, clerkOrganizationId: ctx.orgId },
+				input: { ...input, organizationId: ctx.orgId },
 				ctx,
 			});
 		}),
@@ -49,20 +49,20 @@ export const domainProjectRouter = createTRPCRouter({
 	get: orgOnlyProcedure
 		.output(getDomainProjectOutputSchema)
 		.query(async ({ ctx }) => {
-			return getDomainProjectHandler({ ctx, clerkOrganizationId: ctx.orgId });
+			return getDomainProjectHandler({ ctx, organizationId: ctx.orgId });
 		}),
 
 	list: orgProtectedProcedure
 		.input(listDomainProjectInputSchema)
 		.output(listDomainProjectOutputSchema)
 		.query(async ({ ctx }) => {
-			return listDomainProjectHandler({ ctx, clerkOrganizationId: ctx.orgId });
+			return listDomainProjectHandler({ ctx, organizationId: ctx.orgId });
 		}),
 
 	hasDomainProject: orgOnlyProcedure.query(async ({ ctx }) => {
 		const project = await getDomainProjectHandler({
 			ctx,
-			clerkOrganizationId: ctx.orgId,
+			organizationId: ctx.orgId,
 		});
 		return project != null;
 	}),
@@ -74,7 +74,7 @@ export const domainProjectRouter = createTRPCRouter({
 			return updateDomainProjectHandler({
 				input,
 				ctx,
-				clerkOrganizationId: ctx.orgId,
+				organizationId: ctx.orgId,
 			});
 		}),
 
@@ -84,7 +84,7 @@ export const domainProjectRouter = createTRPCRouter({
 		.mutation(async ({ ctx }) => {
 			return deleteDomainProjectHandler({
 				ctx,
-				clerkOrganizationId: ctx.orgId,
+				organizationId: ctx.orgId,
 			});
 		}),
 

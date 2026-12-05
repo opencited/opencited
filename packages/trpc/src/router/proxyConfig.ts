@@ -22,7 +22,7 @@ export const proxyConfigRouter = createTRPCRouter({
 			return createProxyConfigHandler({
 				input,
 				ctx,
-				clerkOrganizationId: ctx.orgId,
+				organizationId: ctx.orgId,
 			});
 		}),
 
@@ -33,7 +33,7 @@ export const proxyConfigRouter = createTRPCRouter({
 			return getProxyConfigHandler({
 				input,
 				ctx,
-				clerkOrganizationId: ctx.orgId,
+				organizationId: ctx.orgId,
 			});
 		}),
 
@@ -44,7 +44,7 @@ export const proxyConfigRouter = createTRPCRouter({
 			return updateProxyConfigHandler({
 				input,
 				ctx,
-				clerkOrganizationId: ctx.orgId,
+				organizationId: ctx.orgId,
 			});
 		}),
 
@@ -55,7 +55,7 @@ export const proxyConfigRouter = createTRPCRouter({
 			return deleteProxyConfigHandler({
 				input,
 				ctx,
-				clerkOrganizationId: ctx.orgId,
+				organizationId: ctx.orgId,
 			});
 		}),
 });

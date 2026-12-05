@@ -40,6 +40,12 @@ drizzle.config.ts          # drizzle-kit config
 | `promptQueryTable` | Prompt query history |
 | `promptTemplateTable` | System-curated prompt library templates |
 | `answerEngineTable` | Which answer engines are available to run, and the reason when one is off |
+| `auth.ts` tables | Better Auth `user`, `session`, `account`, `verification`, `organization`, `member`, `invitation` |
+
+## Better Auth migrations (expand then contract)
+
+- `20261205051633_public_layla_miller` (A) is additive: auth tables, `domain_project.organization_id`, and a copy of the old tenant id. Safe while `main` still runs Clerk.
+- `20261205051645_outstanding_satana` (B) only drops `domain_project.clerk_organization_id`. Apply it only after the Better Auth code is deployed to that database; do not apply it to the shared staging/preview database early.
 
 ## Schema Pattern
 
