@@ -1,10 +1,11 @@
 {
 	"version": 1,
 	"hooks": {
-		"preToolUse": [
+		"postToolUse": [
 			{
-				"command": "[ ! -f \".agents/skills/impeccable/scripts/impeccable\" ] || \".agents/skills/impeccable/scripts/impeccable\" hook-before-edit",
-				"timeout": 30
+				"command": "[ ! -f \".cursor/skills/impeccable/scripts/impeccable\" ] || \".cursor/skills/impeccable/scripts/impeccable\" hook",
+				"matcher": "^Write$",
+				"timeout": 5
 			}
 		]
 	}
