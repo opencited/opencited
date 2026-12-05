@@ -6,7 +6,7 @@ import {
 } from "../src/trusted-origins";
 
 const PREVIEW_PATTERN =
-	"https://opencited-*-utkarsh-anands-projects-a49ed81f.vercel.app";
+	"https://opencited-web-*-utkarsh-anands-projects-a49ed81f.vercel.app";
 
 describe("buildTrustedOrigins", () => {
 	it("production trusts the scoped preview pattern, staging, and localhost", () => {
@@ -32,18 +32,18 @@ describe("buildTrustedOrigins", () => {
 		const origins = buildTrustedOrigins({
 			VERCEL_ENV: "preview",
 			VERCEL_URL:
-				"opencited-abc123-utkarsh-anands-projects-a49ed81f.vercel.app",
+				"opencited-web-abc123-utkarsh-anands-projects-a49ed81f.vercel.app",
 			VERCEL_BRANCH_URL:
-				"opencited-git-branch-utkarsh-anands-projects-a49ed81f.vercel.app",
+				"opencited-web-git-branch-utkarsh-anands-projects-a49ed81f.vercel.app",
 			AUTH_PREVIEW_ORIGIN_PATTERN: PREVIEW_PATTERN,
 			NODE_ENV: "production",
 		});
 
 		expect(origins).toContain(
-			"https://opencited-abc123-utkarsh-anands-projects-a49ed81f.vercel.app",
+			"https://opencited-web-abc123-utkarsh-anands-projects-a49ed81f.vercel.app",
 		);
 		expect(origins).toContain(
-			"https://opencited-git-branch-utkarsh-anands-projects-a49ed81f.vercel.app",
+			"https://opencited-web-git-branch-utkarsh-anands-projects-a49ed81f.vercel.app",
 		);
 		expect(origins).not.toContain("https://*.vercel.app");
 	});
@@ -75,7 +75,7 @@ describe("isScopedPreviewOriginPattern", () => {
 		expect(isScopedPreviewOriginPattern(PREVIEW_PATTERN)).toBe(true);
 		expect(
 			isScopedPreviewOriginPattern(
-				"https://opencited-git-*-utkarsh-anands-projects-a49ed81f.vercel.app",
+				"https://opencited-web-git-*-utkarsh-anands-projects-a49ed81f.vercel.app",
 			),
 		).toBe(true);
 	});
@@ -85,11 +85,11 @@ describe("isScopedPreviewOriginPattern", () => {
 		expect(isScopedPreviewOriginPattern("https://*-team.vercel.app")).toBe(
 			false,
 		);
-		expect(isScopedPreviewOriginPattern("https://opencited-*.vercel.app")).toBe(
-			false,
-		);
 		expect(
-			isScopedPreviewOriginPattern("https://opencited-*-team.example.com"),
+			isScopedPreviewOriginPattern("https://opencited-web-*.vercel.app"),
+		).toBe(false);
+		expect(
+			isScopedPreviewOriginPattern("https://opencited-web-*-team.example.com"),
 		).toBe(false);
 	});
 });
@@ -106,13 +106,13 @@ describe("isTrustedOrigin", () => {
 		expect(isTrustedOrigin("https://opencited.com", origins)).toBe(true);
 		expect(
 			isTrustedOrigin(
-				"https://opencited-7cdh1vkhc-utkarsh-anands-projects-a49ed81f.vercel.app",
+				"https://opencited-web-7cdh1vkhc-utkarsh-anands-projects-a49ed81f.vercel.app",
 				origins,
 			),
 		).toBe(true);
 		expect(
 			isTrustedOrigin(
-				"https://opencited-git-feature-branch-utkarsh-anands-projects-a49ed81f.vercel.app",
+				"https://opencited-web-git-feature-branch-utkarsh-anands-projects-a49ed81f.vercel.app",
 				origins,
 			),
 		).toBe(true);
@@ -121,7 +121,10 @@ describe("isTrustedOrigin", () => {
 	it("rejects unrelated Vercel apps and missing origins", () => {
 		expect(isTrustedOrigin("https://evil.vercel.app", origins)).toBe(false);
 		expect(
-			isTrustedOrigin("https://opencited-abc-other-team.vercel.app", origins),
+			isTrustedOrigin(
+				"https://opencited-web-abc-other-team.vercel.app",
+				origins,
+			),
 		).toBe(false);
 		expect(isTrustedOrigin(null, origins)).toBe(false);
 	});

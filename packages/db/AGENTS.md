@@ -49,7 +49,9 @@ This PR ships the expand and the contract together. The Vercel build command is 
 - `20261205051633_public_layla_miller` (A) creates the auth tables, adds `domain_project.organization_id`, and copies the old tenant id into it.
 - `20261205051645_outstanding_satana` (B) drops `domain_project.clerk_organization_id`.
 - `20261205072548_goofy_star_brand` adds the auth `rate_limit` table and the `domain_project.organization_id` index.
-- `20261205072605_safe_domain_project_contract` repeats the same steps idempotently (`ADD COLUMN IF NOT EXISTS`, guarded backfill, `DROP COLUMN IF EXISTS`) because preview builds may already have applied A, B, or both.
+- `20261205072605_safe_domain_project_contract` repeats the same steps idempotently (`ADD COLUMN IF NOT EXISTS`, guarded backfill, `DROP COLUMN IF EXISTS`). It is a belt-and-braces no-op on any database that ran A and B, kept for manually patched databases.
+
+drizzle-kit applies all pending migrations in a single transaction, tracked by name, so A, B, and the later migrations land together.
 
 **Once any preview build runs, the shared staging/preview database loses `clerk_organization_id`. `main`/staging still runs Clerk, so staging is expected to be broken until this PR merges. Production migrates at merge.**
 

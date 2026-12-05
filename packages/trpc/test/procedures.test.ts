@@ -1,32 +1,6 @@
-import { describe, expect, it, mock } from "bun:test";
+import { describe, expect, it } from "bun:test";
+import type { SessionInfo } from "@opencited/auth";
 import type { TRPCError } from "@trpc/server";
-
-mock.module("@opencited/auth", () => ({
-	getSession: async (headers: Headers) => {
-		if (headers.get("x-test-session") === "removed-member") {
-			return {
-				userId: "user_removed",
-				orgId: null,
-				user: {
-					id: "user_removed",
-					name: "Removed User",
-					email: "removed@example.com",
-				},
-			};
-		}
-		if (headers.get("x-test-session") !== "valid") return null;
-		return {
-			userId: "user_test",
-			orgId: "org_test",
-			user: {
-				id: "user_test",
-				name: "Test User",
-				email: "test@example.com",
-			},
-		};
-	},
-}));
-
 import {
 	createTRPCContext,
 	createTRPCRouter,
@@ -34,6 +8,30 @@ import {
 	orgProtectedProcedure,
 	protectedProcedure,
 } from "../src/trpc";
+
+async function fakeGetSession(headers: Headers): Promise<SessionInfo | null> {
+	if (headers.get("x-test-session") === "removed-member") {
+		return {
+			userId: "user_removed",
+			orgId: null,
+			user: {
+				id: "user_removed",
+				name: "Removed User",
+				email: "removed@example.com",
+			},
+		};
+	}
+	if (headers.get("x-test-session") !== "valid") return null;
+	return {
+		userId: "user_test",
+		orgId: "org_test",
+		user: {
+			id: "user_test",
+			name: "Test User",
+			email: "test@example.com",
+		},
+	};
+}
 
 async function captureError(
 	promise: Promise<unknown>,
@@ -105,6 +103,7 @@ describe("createTRPCContext", () => {
 	it("builds auth state from the session", async () => {
 		const context = await createTRPCContext({
 			headers: new Headers({ "x-test-session": "valid" }),
+			getSession: fakeGetSession,
 		});
 		expect(context.userId).toBe("user_test");
 		expect(context.orgId).toBe("org_test");
@@ -112,7 +111,10 @@ describe("createTRPCContext", () => {
 	});
 
 	it("builds an anonymous context without a session", async () => {
-		const context = await createTRPCContext({ headers: new Headers() });
+		const context = await createTRPCContext({
+			headers: new Headers(),
+			getSession: fakeGetSession,
+		});
 		expect(context.userId).toBeNull();
 		expect(context.orgId).toBeNull();
 		expect(context.isAuthenticated).toBe(false);
@@ -121,6 +123,7 @@ describe("createTRPCContext", () => {
 	it("does not expose an organization after membership is removed", async () => {
 		const context = await createTRPCContext({
 			headers: new Headers({ "x-test-session": "removed-member" }),
+			getSession: fakeGetSession,
 		});
 		expect(context.userId).toBe("user_removed");
 		expect(context.orgId).toBeNull();
@@ -132,6 +135,7 @@ describe("removed member procedure access", () => {
 	it("orgOnlyProcedure returns UNAUTHORIZED", async () => {
 		const context = await createTRPCContext({
 			headers: new Headers({ "x-test-session": "removed-member" }),
+			getSession: fakeGetSession,
 		});
 		const caller = router.createCaller(context);
 		const error = await captureError(caller.orgOnly());
@@ -144,6 +148,7 @@ describe("removed member procedure access", () => {
 		]);
 		const context = await createTRPCContext({
 			headers: new Headers({ "x-test-session": "removed-member" }),
+			getSession: fakeGetSession,
 		});
 		const caller = router.createCaller({
 			...context,

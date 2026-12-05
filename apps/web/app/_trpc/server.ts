@@ -1,12 +1,18 @@
-import { headers } from "next/headers";
 import { appRouter, createTRPCContext, t } from "@opencited/trpc";
+import { getServerSession } from "@/app/lib/server-session";
 
 const createCaller = t.createCallerFactory(appRouter);
 
 /**
- * Server-side tRPC caller. Reads the current request headers so Better Auth can
- * resolve the session (and its active organization).
+ * Server-side tRPC caller. Reuses the request-scoped session so a page render
+ * does not read the session twice.
  */
 export async function createServerCaller() {
-	return createCaller(await createTRPCContext({ headers: await headers() }));
+	const session = await getServerSession();
+	return createCaller(
+		await createTRPCContext({
+			headers: new Headers(),
+			getSession: async () => session,
+		}),
+	);
 }

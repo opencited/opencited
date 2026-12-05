@@ -1,10 +1,9 @@
--- Expand + contract safety net for domain_project.organization_id.
+-- Belt-and-braces idempotent expand + contract for domain_project.organization_id.
 --
--- Migrations A (20261205051633) and B (20261205051645) already perform the
--- expand, backfill, and drop in order. A preview build may have applied one or
--- both against the shared staging/preview database, so this migration repeats
--- the same three steps idempotently. It is a no-op on a database that already
--- saw A and B, and it repairs a database that only saw A.
+-- The migration runner applies all pending migrations atomically, so A
+-- (20261205051633) and B (20261205051645) always land together. This file is
+-- therefore a no-op on any database that ran A and B; it is kept as a safety
+-- net for manually patched databases.
 ALTER TABLE "domain_project" ADD COLUMN IF NOT EXISTS "organization_id" text;--> statement-breakpoint
 
 DO $$

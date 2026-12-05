@@ -1,7 +1,7 @@
-import { getSession, isTestModeVisible } from "@opencited/auth";
+import { isTestModeVisible } from "@opencited/auth";
 import { env } from "@opencited/auth/env";
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { getServerSession } from "@/app/lib/server-session";
 import { AuthForm } from "../_components/auth-form";
 import { safeRedirectPath } from "../_lib/safe-redirect";
 
@@ -12,7 +12,7 @@ export default async function SignInPage({
 }) {
 	const params = await searchParams;
 	const redirectTo = safeRedirectPath(params.redirect);
-	const session = await getSession(await headers());
+	const session = await getServerSession();
 
 	if (session) {
 		redirect(redirectTo);

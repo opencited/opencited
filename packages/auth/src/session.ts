@@ -22,6 +22,70 @@ export type SessionInfo = {
 	user: SessionUser;
 };
 
+export type SessionRecord = {
+	user: SessionUser;
+	session: {
+		id: string;
+		activeOrganizationId?: string | null;
+	};
+};
+
+export type GetSessionDeps = {
+	readSession?: (headers: Headers) => Promise<SessionRecord | null>;
+	loadMemberships?: (userId: string) => Promise<Membership[]>;
+	repairActiveOrganization?: (
+		sessionId: string,
+		organizationId: string | null,
+	) => Promise<void>;
+};
+
+type SessionApi = {
+	api: {
+		getSession: (options: {
+			headers: Headers;
+			query: { disableCookieCache: boolean };
+		}) => Promise<SessionRecord | null>;
+	};
+};
+
+/**
+ * Builds the default session reader. The cookie cache is disabled so a stale
+ * cached `activeOrganizationId` cannot bypass the membership check below.
+ */
+export function createSessionReader(authApi: SessionApi) {
+	return (headers: Headers): Promise<SessionRecord | null> =>
+		authApi.api.getSession({
+			headers,
+			query: { disableCookieCache: true },
+		});
+}
+
+const defaultReadSession = createSessionReader(auth);
+
+async function defaultLoadMemberships(userId: string): Promise<Membership[]> {
+	const { db } = getDbInstance();
+	return db
+		.select({
+			organizationId: memberTable.organizationId,
+			userId: memberTable.userId,
+			createdAt: memberTable.createdAt,
+		})
+		.from(memberTable)
+		.where(eq(memberTable.userId, userId))
+		.orderBy(asc(memberTable.createdAt));
+}
+
+async function defaultRepairActiveOrganization(
+	sessionId: string,
+	organizationId: string | null,
+): Promise<void> {
+	const { db } = getDbInstance();
+	await db
+		.update(sessionTable)
+		.set({ activeOrganizationId: organizationId })
+		.where(eq(sessionTable.id, sessionId));
+}
+
 export type VerifiedOrganization = {
 	orgId: string | null;
 	/**
@@ -71,17 +135,18 @@ export function resolveVerifiedOrganization(params: {
 
 export async function getSession(
 	headers: Headers,
+	deps: GetSessionDeps = {},
 ): Promise<SessionInfo | null> {
-	const session = await auth.api.getSession({
-		headers,
-		query: { disableCookieCache: true },
-	});
+	const readSession = deps.readSession ?? defaultReadSession;
+	const loadMemberships = deps.loadMemberships ?? defaultLoadMemberships;
+	const repairActiveOrganization =
+		deps.repairActiveOrganization ?? defaultRepairActiveOrganization;
+
+	const session = await readSession(headers);
 	if (!session) return null;
 
 	const userId = session.user.id;
-	const activeOrganizationId =
-		(session.session as { activeOrganizationId?: string | null })
-			.activeOrganizationId ?? null;
+	const activeOrganizationId = session.session.activeOrganizationId ?? null;
 
 	if (!activeOrganizationId) {
 		return {
@@ -93,16 +158,7 @@ export async function getSession(
 
 	let memberships: Membership[] = [];
 	try {
-		const { db } = getDbInstance();
-		memberships = await db
-			.select({
-				organizationId: memberTable.organizationId,
-				userId: memberTable.userId,
-				createdAt: memberTable.createdAt,
-			})
-			.from(memberTable)
-			.where(eq(memberTable.userId, userId))
-			.orderBy(asc(memberTable.createdAt));
+		memberships = await loadMemberships(userId);
 	} catch (error) {
 		logger.error("Failed to verify organization membership", {
 			error: error instanceof Error ? error.message : String(error),
@@ -122,13 +178,10 @@ export async function getSession(
 
 	if (verified.repairedActiveOrganizationId !== undefined) {
 		try {
-			const { db } = getDbInstance();
-			await db
-				.update(sessionTable)
-				.set({
-					activeOrganizationId: verified.repairedActiveOrganizationId,
-				})
-				.where(eq(sessionTable.id, session.session.id));
+			await repairActiveOrganization(
+				session.session.id,
+				verified.repairedActiveOrganizationId,
+			);
 		} catch (error) {
 			// Repair is best effort. Denying this request is the security
 			// boundary; a failed repair only affects the next request.

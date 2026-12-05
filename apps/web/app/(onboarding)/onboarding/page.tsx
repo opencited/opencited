@@ -1,17 +1,17 @@
-import { getSession, type SessionUser } from "@opencited/auth";
+import type { SessionUser } from "@opencited/auth";
 import { TooltipProvider } from "@opencited/ui";
 import { TRPCError } from "@trpc/server";
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createServerCaller } from "@/app/_trpc/server";
 import { BrandNameLink } from "@/app/components/brand-name";
 import { CreateOrganizationForm } from "@/app/components/create-organization-form";
 import { OrgSwitcher } from "@/app/components/org-switcher";
 import { UserMenu } from "@/app/components/user-menu";
+import { getServerSession } from "@/app/lib/server-session";
 import { OnboardingWizard } from "./_components/onboarding-wizard";
 
 export default async function OnboardingPage() {
-	const session = await getSession(await headers());
+	const session = await getServerSession();
 
 	if (!session) {
 		redirect("/sign-in");

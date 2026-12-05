@@ -43,6 +43,17 @@ describe("AUTH_TEST_MODE startup guard", () => {
 		).toThrow(/must not be enabled in production/);
 	});
 
+	it("allows a short test secret when test mode is off", () => {
+		expect(() =>
+			assertTestModeAllowed({
+				testMode: false,
+				vercelEnv: "preview",
+				nodeEnv: "production",
+				testSecret: "short",
+			}),
+		).not.toThrow();
+	});
+
 	it("requires a 32-character test secret when test mode is enabled", () => {
 		for (const testSecret of [undefined, "short", "a".repeat(31)]) {
 			expect(() =>
@@ -54,6 +65,17 @@ describe("AUTH_TEST_MODE startup guard", () => {
 				}),
 			).toThrow(/AUTH_TEST_SECRET of at least 32 characters/);
 		}
+	});
+
+	it("accepts a 32-character test secret when test mode is enabled", () => {
+		expect(() =>
+			assertTestModeAllowed({
+				testMode: true,
+				vercelEnv: "preview",
+				nodeEnv: "production",
+				testSecret: "a".repeat(32),
+			}),
+		).not.toThrow();
 	});
 
 	it("allows test mode on Vercel preview and staging despite NODE_ENV=production", () => {

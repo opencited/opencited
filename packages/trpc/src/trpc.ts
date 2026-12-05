@@ -1,5 +1,8 @@
 import { baseActionContextSchema } from "@opencited/actions";
-import { getSession } from "@opencited/auth";
+import {
+	getSession as defaultGetSession,
+	type SessionInfo,
+} from "@opencited/auth";
 import { type Db, domainProjectTable, getFreshDbInstance } from "@opencited/db";
 import { initTRPC, TRPCError } from "@trpc/server";
 import { eq } from "drizzle-orm";
@@ -18,8 +21,10 @@ export { baseActionContextSchema };
 export const createTRPCContext = async (options: {
 	headers: Headers;
 	ip?: string;
+	getSession?: (headers: Headers) => Promise<SessionInfo | null>;
 }): Promise<Context> => {
-	const session = await getSession(options.headers);
+	const readSession = options.getSession ?? defaultGetSession;
+	const session = await readSession(options.headers);
 	const db = getFreshDbInstance();
 	// getSession verifies activeOrganizationId against the current member rows,
 	// so a removed member or deleted organization produces orgId: null here.

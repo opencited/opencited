@@ -13,7 +13,7 @@ export const env = createEnv({
 		OAUTH_PROXY_SECRET: z.string().min(1).optional(),
 		AUTH_PREVIEW_ORIGIN_PATTERN: z.string().min(1).optional(),
 		AUTH_TEST_MODE: z.string().optional(),
-		AUTH_TEST_SECRET: z.string().min(32).optional(),
+		AUTH_TEST_SECRET: z.string().min(1).optional(),
 		VERCEL_URL: z.string().optional(),
 		VERCEL_BRANCH_URL: z.string().optional(),
 		VERCEL_PROJECT_PRODUCTION_URL: z.string().optional(),
