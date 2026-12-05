@@ -124,8 +124,9 @@ DATABASE_URL="postgresql://..."
 BETTER_AUTH_SECRET="..."          # random, at least 32 characters
 BETTER_AUTH_URL="http://localhost:3000"  # optional locally; required in production and staging
 # Optional. Project-scoped Vercel preview origin glob (no bare *.vercel.app).
+# One value covers hash deployments and opencited-web-git branch aliases.
 # A glob can match any Vercel project whose name fits the pattern; keep it narrow.
-AUTH_PREVIEW_ORIGIN_PATTERN="https://opencited-web-*-utkarsh-anands-projects-a49ed81f.vercel.app"
+AUTH_PREVIEW_ORIGIN_PATTERN="https://opencited-*-utkarsh-anands-projects-a49ed81f.vercel.app"
 GOOGLE_CLIENT_ID="..."            # optional; Google sign-in needs both Google values
 GOOGLE_CLIENT_SECRET="..."
 AUTH_FROM_EMAIL="..."             # optional; falls back to SCAN_FROM_EMAIL

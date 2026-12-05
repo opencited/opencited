@@ -13,7 +13,7 @@ Better Auth server and client for OpenCited. Sign-in is Google OAuth (when confi
 | `SCAN_FROM_EMAIL` | fallback | Existing scan from-address |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | no | Google sign-in is enabled only when both are set |
 | `OAUTH_PROXY_SECRET` | no | Enables `oAuthProxy` for Vercel preview OAuth |
-| `AUTH_PREVIEW_ORIGIN_PATTERN` | no | Project-scoped preview origin glob, for example `https://opencited-web-*-utkarsh-anands-projects-a49ed81f.vercel.app` |
+| `AUTH_PREVIEW_ORIGIN_PATTERN` | no | Project-scoped preview origin glob, for example `https://opencited-*-utkarsh-anands-projects-a49ed81f.vercel.app` |
 | `AUTH_TEST_MODE` | no | QA bypass; refused on production deployments |
 | `AUTH_TEST_SECRET` | no | Secret required by the QA bypass (at least 32 characters) |
 
@@ -37,10 +37,10 @@ A non-Vercel `next build` runs with `NODE_ENV=production`, so it also requires `
 There is no bare `https://*.vercel.app` entry. Set `AUTH_PREVIEW_ORIGIN_PATTERN` to this project's own Vercel host glob. The current project uses:
 
 ```
-AUTH_PREVIEW_ORIGIN_PATTERN="https://opencited-web-*-utkarsh-anands-projects-a49ed81f.vercel.app"
+AUTH_PREVIEW_ORIGIN_PATTERN="https://opencited-*-utkarsh-anands-projects-a49ed81f.vercel.app"
 ```
 
-The same pattern covers both the deployment URL (`opencited-web-<hash>-…`) and the branch URL (`opencited-web-git-<branch>-…`). A glob can match any Vercel project whose name fits the pattern, so keep it as narrow as possible. If the variable is unset, no preview wildcard is trusted.
+This one value covers both the deployment URL (`opencited-<hash>-…`) and the branch URL (`opencited-web-git-<branch>-…`), because the real deployment URL prefix is `opencited-`. A glob can match any Vercel project whose name fits the pattern, so keep it as narrow as the real URLs allow. If the variable is unset, no preview wildcard is trusted.
 
 ## Database
 
