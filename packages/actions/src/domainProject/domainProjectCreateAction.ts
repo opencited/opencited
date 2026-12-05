@@ -20,7 +20,7 @@ export const createDomainProjectAction = async (params: {
 	const result = await ctx.db
 		.insert(domainProjectTable)
 		.values({
-			clerkOrganizationId: input.clerkOrganizationId,
+			organizationId: input.organizationId,
 			domain: input.domain,
 			logoUrl: input.logoUrl,
 		})

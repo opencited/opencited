@@ -1,0 +1,30 @@
+{
+	"type": "diff",
+	"version": "10",
+	"dialect": "postgres",
+	"id": "c7eb9bee-9281-4dbe-ba2c-e0b12a6e804f",
+	"prevIds": ["0933bc9c-050b-4bc2-aff0-d3aea175274a"],
+	"footprints": [
+		{
+			"statementType": "drop_column",
+			"statementTarget": [
+				"column",
+				"public",
+				"domain_project",
+				"clerk_organization_id"
+			],
+			"writes": [
+				"s|col|public.domain_project.clerk_organization_id",
+				"n|col|public.domain_project.clerk_organization_id",
+				"e|col|public.domain_project.clerk_organization_id"
+			],
+			"reads": ["n|tbl|public.domain_project", "n|sch|public"]
+		}
+	],
+	"deltas": [
+		{
+			"op": "drop",
+			"key": "columns\u0000[\"public\",\"domain_project\",\"clerk_organization_id\"]"
+		}
+	]
+}

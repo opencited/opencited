@@ -6,7 +6,6 @@ import {
 	type ScanMentionProbeDispatcher,
 } from "./aiMentionProbe";
 import { publicScanResultLink } from "./appOrigin";
-import { joinClerkWaitlist } from "./joinWaitlist";
 import type { ScanMailer } from "./mailer";
 import type {
 	ScanRepository,
@@ -43,7 +42,6 @@ export async function unlockScanReport(params: {
 	};
 	options: {
 		sendFullReportEmail: boolean;
-		joinWaitlist: boolean;
 	};
 }) {
 	const probe = await prepareProbeForVerify({
@@ -74,9 +72,6 @@ export async function unlockScanReport(params: {
 			reportSentAt: params.now,
 			...(probe.status !== "pending" ? { probeReportSentAt: params.now } : {}),
 		});
-		if (params.options.joinWaitlist) {
-			await joinClerkWaitlist(params.email);
-		}
 	} else if (!params.lead.reportSentAt) {
 		await params.repo.updateLead(params.lead.id, {
 			reportSentAt: params.now,

@@ -1,6 +1,34 @@
-import { clerkMiddleware } from "@clerk/nextjs/server";
+import { getSessionCookie } from "better-auth/cookies";
+import { type NextRequest, NextResponse } from "next/server";
 
-export default clerkMiddleware();
+/**
+ * Optimistic redirect only.
+ *
+ * `getSessionCookie` checks whether a session cookie exists; it does not
+ * verify the signature, expiry, or active organization. Real auth checks stay
+ * in the layouts and tRPC procedures. This exists so unauthenticated visitors
+ * do not render the app shell before the layout redirects them.
+ */
+export function proxy(request: NextRequest) {
+	const { pathname } = request.nextUrl;
+
+	if (pathname.startsWith("/api/auth") || pathname.startsWith("/api/trpc")) {
+		return NextResponse.next();
+	}
+
+	if (
+		pathname === "/app" ||
+		pathname.startsWith("/app/") ||
+		pathname === "/onboarding"
+	) {
+		const sessionCookie = getSessionCookie(request);
+		if (!sessionCookie) {
+			return NextResponse.redirect(new URL("/sign-in", request.url));
+		}
+	}
+
+	return NextResponse.next();
+}
 
 export const config = {
 	matcher: [

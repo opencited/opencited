@@ -2,8 +2,8 @@ import { drizzle } from "drizzle-orm/neon-serverless";
 import { Pool, neonConfig } from "@neondatabase/serverless";
 import { defaultLogger } from "@opencited/logger";
 import ws from "ws";
-import * as schema from "./schema";
 import { z } from "zod";
+import { authRelations } from "./schema/auth";
 import { env } from "./env";
 
 neonConfig.webSocketConstructor = ws;
@@ -39,7 +39,7 @@ export const getFreshDbInstanceWithPool = (options?: DbClientOptions) => {
 		});
 	});
 
-	const db = drizzle({ client: pool, schema });
+	const db = drizzle({ client: pool, relations: authRelations });
 	return { db, pool };
 };
 
@@ -47,9 +47,24 @@ export type Db = ReturnType<typeof getFreshDbInstanceWithPool>["db"];
 export type DbPool = ReturnType<typeof getFreshDbInstanceWithPool>["pool"];
 
 export const getFreshDbInstance = () => getFreshDbInstanceWithPool().db;
+
+let sharedDbInstance: ReturnType<typeof getFreshDbInstanceWithPool> | undefined;
+
+/**
+ * Long-lived database client for callers that must not open a new Neon pool on
+ * every call (Better Auth). The pool is created once and reused for the
+ * lifetime of the process; use `getFreshDbInstance` for short-lived callers
+ * that manage their own pool.
+ */
+export const getDbInstance = () => {
+	sharedDbInstance ??= getFreshDbInstanceWithPool();
+	return sharedDbInstance;
+};
+
 export const dbSchema = z.custom<Db>();
 
 export * from "./schema/answerEngine";
+export * from "./schema/auth";
 export * from "./schema/domainProject";
 export * from "./schema/sitemap";
 export * from "./schema/sitemapUrl";

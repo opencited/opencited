@@ -1,6 +1,8 @@
 import { mock } from "bun:test";
 
 process.env.DATABASE_URL ??= "postgres://test:test@localhost:5432/test";
+process.env.BETTER_AUTH_SECRET ??= "test-better-auth-secret-32-characters-long";
+process.env.BETTER_AUTH_URL ??= "http://localhost:3000";
 process.env.RESEND_API_KEY ??= "re_test_key";
 process.env.SCAN_FROM_EMAIL ??= "onboarding@resend.dev";
 process.env.SCAN_CODE_SECRET ??= "test-scan-code-secret-16";

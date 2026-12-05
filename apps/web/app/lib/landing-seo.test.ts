@@ -65,7 +65,8 @@ describe("LANDING_FAQ", () => {
 		expect(selfHost?.answer).toContain("Docker");
 		expect(selfHost?.answer).toContain("Postgres");
 		expect(selfHost?.answer).toContain("Redis");
-		expect(selfHost?.answer).toContain("Clerk");
+		expect(selfHost?.answer).toContain("Better Auth");
+		expect(selfHost?.answer).toContain("Google");
 	});
 
 	it("keeps pricing to free during beta", () => {

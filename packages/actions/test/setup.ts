@@ -32,7 +32,3 @@ mock.module("@opentelemetry/api", () => ({
 	SpanKind: { INTERNAL: 0, SERVER: 1, CLIENT: 2, PRODUCER: 3, CONSUMER: 4 },
 	ValueType: { INT: 0, DOUBLE: 1 },
 }));
-
-mock.module("@clerk/nextjs/server", () => ({
-	auth: () => Promise.resolve({ orgId: null, userId: null }),
-}));

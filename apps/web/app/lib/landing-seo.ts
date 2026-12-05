@@ -80,6 +80,6 @@ export const LANDING_FAQ: readonly LandingFaqItem[] = [
 	{
 		question: "Can I self-host OpenCited?",
 		answer:
-			"Yes. The code is on GitHub, and the README has a self-hosting guide. You run the web app and a Docker-based worker, and bring your own Postgres, Redis, Clerk account and OpenAI-compatible API key.",
+			"Yes. The code is on GitHub, and the README has a self-hosting guide. You run the web app and a Docker-based worker, and bring your own Postgres, Redis, Better Auth deployment (Google OAuth and email magic link) and OpenAI-compatible API key.",
 	},
 ];

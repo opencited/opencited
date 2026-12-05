@@ -1,6 +1,5 @@
 "use client";
 
-import { OrganizationSwitcher, UserButton } from "@clerk/nextjs";
 import {
 	Kbd,
 	KbdGroup,
@@ -17,12 +16,10 @@ import {
 	SidebarGroupLabel,
 	SidebarHeader,
 	SidebarMenu,
-	SidebarMenuAction,
 	SidebarMenuButton,
 	SidebarMenuItem,
 	SidebarRail,
 	SidebarSeparator,
-	Skeleton,
 	ThemeToggle,
 	useSidebar,
 	Button,
@@ -44,6 +41,8 @@ import { useEffect, useMemo, useState } from "react";
 import { cn } from "@/lib/utils";
 import { BrandNameLink } from "./brand-name";
 import { DomainDisplay } from "./domain-display";
+import { OrgSwitcher } from "./org-switcher";
+import { UserMenu } from "./user-menu";
 
 interface NavigationLink {
 	name: string;
@@ -67,7 +66,16 @@ const shortcuts: Shortcut[] = [
 	{ keys: ["V"], description: "Go to AI Visibility" },
 ];
 
-export function AppSidebar() {
+export function AppSidebar({
+	user,
+}: {
+	user: {
+		id: string;
+		name: string;
+		email: string;
+		image?: string | null;
+	};
+}) {
 	const pathname = usePathname();
 	const router = useRouter();
 	const { state, toggleSidebar } = useSidebar();
@@ -202,40 +210,17 @@ export function AppSidebar() {
 						)}
 					</SidebarMenuItem>
 					{!isCollapsed && (
-						<SidebarMenuItem
-							className={cn(
-								" w-full flex  items-center justify-between gap-4 ",
-								isCollapsed ? "flex-col items-start pe-0" : "pe-2",
-							)}
-						>
-							<SidebarMenuButton>
-								<OrganizationSwitcher
-									afterSelectOrganizationUrl="/app/dashboard"
-									hidePersonal
-									afterLeaveOrganizationUrl="/app"
-									afterCreateOrganizationUrl="/onboarding"
-									skipInvitationScreen
-									fallback={<Skeleton className="h-6 w-40 animate-pulse" />}
-								/>
-							</SidebarMenuButton>
-							<SidebarMenuAction asChild>
-								<UserButton
-									fallback={
-										<Skeleton className="h-6 w-6 animate-pulse rounded-full" />
-									}
-								/>
-							</SidebarMenuAction>
+						<SidebarMenuItem className="flex w-full items-center gap-2 pe-2">
+							<div className="min-w-0 flex-1">
+								<OrgSwitcher collapsed={false} />
+							</div>
+							<UserMenu user={user} />
 						</SidebarMenuItem>
 					)}
 					{isCollapsed && (
-						<SidebarMenuItem className="flex justify-center">
-							<SidebarMenuAction asChild>
-								<UserButton
-									fallback={
-										<Skeleton className="h-6 w-6 animate-pulse rounded-full" />
-									}
-								/>
-							</SidebarMenuAction>
+						<SidebarMenuItem className="flex flex-col items-center gap-2">
+							<OrgSwitcher collapsed />
+							<UserMenu user={user} />
 						</SidebarMenuItem>
 					)}
 				</SidebarMenu>

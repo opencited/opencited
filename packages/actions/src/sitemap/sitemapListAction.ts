@@ -42,20 +42,14 @@ export const sitemapListAction = async (params: {
 export const sitemapListHandler = async (params: {
 	input: z.infer<typeof sitemapListInputSchema>;
 	ctx: z.infer<typeof sitemapListContextSchema>;
+	orgId: string;
 }) => {
-	const { ctx } = params;
-	const { orgId } = await import("@clerk/nextjs/server").then((m) => m.auth());
-	if (!orgId) {
-		throw new TRPCError({
-			code: "UNAUTHORIZED",
-			message: "No organization found",
-		});
-	}
+	const { ctx, orgId } = params;
 
 	const domainProject = await ctx.db
 		.select()
 		.from(domainProjectTable)
-		.where(eq(domainProjectTable.clerkOrganizationId, orgId))
+		.where(eq(domainProjectTable.organizationId, orgId))
 		.limit(1);
 
 	if (!domainProject[0]) {

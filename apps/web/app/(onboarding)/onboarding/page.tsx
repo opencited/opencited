@@ -1,33 +1,35 @@
-import { auth } from "@clerk/nextjs/server";
-import { redirect } from "next/navigation";
-import { CreateOrganization } from "@clerk/nextjs";
-import { OnboardingWizard } from "./_components/onboarding-wizard";
-import { trpc } from "@/app/_trpc/server";
+import type { SessionUser } from "@opencited/auth";
 import { TooltipProvider } from "@opencited/ui";
 import { TRPCError } from "@trpc/server";
+import { redirect } from "next/navigation";
+import { createServerCaller } from "@/app/_trpc/server";
+import { BrandNameLink } from "@/app/components/brand-name";
+import { CreateOrganizationForm } from "@/app/components/create-organization-form";
+import { OrgSwitcher } from "@/app/components/org-switcher";
+import { UserMenu } from "@/app/components/user-menu";
+import { getServerSession } from "@/app/lib/server-session";
+import { OnboardingWizard } from "./_components/onboarding-wizard";
 
 export default async function OnboardingPage() {
-	const { userId, orgId } = await auth();
+	const session = await getServerSession();
 
-	if (!userId) {
+	if (!session) {
 		redirect("/sign-in");
 	}
 
-	if (!orgId) {
+	if (!session.orgId) {
 		return (
-			<div className="flex flex-col items-center justify-center min-h-screen">
-				<h1 className="text-2xl font-bold mb-4">Create Your Organization</h1>
-				<p className="text-muted-foreground mb-8">
-					You need to create an organization to continue.
-				</p>
-				<CreateOrganization />
-			</div>
+			<OnboardingShell user={session.user} showOrgSwitcher={false}>
+				<CreateOrganizationForm />
+			</OnboardingShell>
 		);
 	}
 
-	let domainProject: Awaited<ReturnType<typeof trpc.domainProject.get>> = null;
+	const caller = await createServerCaller();
+	let domainProject: Awaited<ReturnType<typeof caller.domainProject.get>> =
+		null;
 	try {
-		domainProject = await trpc.domainProject.get();
+		domainProject = await caller.domainProject.get();
 	} catch (error) {
 		if (!(error instanceof TRPCError) || error.code !== "NOT_FOUND") {
 			throw error;
@@ -39,10 +41,39 @@ export default async function OnboardingPage() {
 	}
 
 	return (
-		<main className="min-h-screen flex items-start justify-center p-8">
+		<OnboardingShell user={session.user} showOrgSwitcher>
 			<TooltipProvider>
 				<OnboardingWizard />
 			</TooltipProvider>
+		</OnboardingShell>
+	);
+}
+
+function OnboardingShell({
+	user,
+	showOrgSwitcher,
+	children,
+}: {
+	user: SessionUser;
+	showOrgSwitcher: boolean;
+	children: React.ReactNode;
+}) {
+	return (
+		<main className="min-h-screen p-6 sm:p-8">
+			<div className="mx-auto w-full max-w-3xl">
+				<div className="mb-10 flex flex-col gap-3 border-b border-border/60 pb-4 sm:flex-row sm:items-center sm:justify-between">
+					<BrandNameLink className="text-lg" />
+					<div className="flex w-full items-center justify-end gap-2 sm:w-auto">
+						{showOrgSwitcher ? (
+							<div className="min-w-0 flex-1 sm:w-56 sm:flex-none">
+								<OrgSwitcher collapsed={false} variant="outline" />
+							</div>
+						) : null}
+						<UserMenu user={user} />
+					</div>
+				</div>
+				<div className="flex items-start justify-center">{children}</div>
+			</div>
 		</main>
 	);
 }

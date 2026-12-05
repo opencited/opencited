@@ -1,25 +1,10 @@
-import { beforeEach, describe, expect, it, mock } from "bun:test";
+import { describe, expect, it } from "bun:test";
 import type { TRPCError } from "@trpc/server";
-
-const authState: { userId: string | null; orgId: string | null } = {
-	userId: null,
-	orgId: null,
-};
-
-mock.module("@clerk/nextjs/server", () => ({
-	auth: () =>
-		Promise.resolve({
-			userId: authState.userId,
-			orgId: authState.orgId,
-			isAuthenticated: authState.userId != null,
-		}),
-}));
-
 import { appRouter } from "../src/router/root";
 
 type DomainProjectRow = {
 	id: string;
-	clerkOrganizationId: string | null;
+	organizationId: string | null;
 	domain: string;
 	name: string | null;
 	aliases: unknown;
@@ -63,7 +48,7 @@ function createMemoryDb(seed: DomainProjectRow[] = []) {
 			where(condition: { queryChunks?: unknown[] }) {
 				const orgId = orgIdFromWhere(condition);
 				const filtered = orgId
-					? matched.filter((row) => row.clerkOrganizationId === orgId)
+					? matched.filter((row) => row.organizationId === orgId)
 					: matched;
 				return chain(filtered, isCount);
 			},
@@ -97,7 +82,7 @@ function createMemoryDb(seed: DomainProjectRow[] = []) {
 						const now = new Date();
 						const row: DomainProjectRow = {
 							id: crypto.randomUUID(),
-							clerkOrganizationId: input.clerkOrganizationId ?? null,
+							organizationId: input.organizationId ?? null,
 							domain: input.domain ?? "",
 							name: input.name ?? null,
 							aliases: input.aliases ?? [],
@@ -125,7 +110,7 @@ function projectRow(
 	const now = new Date("2026-01-01T00:00:00.000Z");
 	return {
 		id,
-		clerkOrganizationId: orgId,
+		organizationId: orgId,
 		domain,
 		name: null,
 		aliases: [],
@@ -141,10 +126,9 @@ function callerFor(
 	orgId: string | null,
 	userId: string | null = "user_test",
 ) {
-	authState.userId = userId;
-	authState.orgId = orgId;
 	return appRouter.createCaller({
 		userId,
+		orgId,
 		isAuthenticated: userId != null,
 		db: db as never,
 	});
@@ -160,11 +144,6 @@ async function captureError(
 		return err as TRPCError;
 	}
 }
-
-beforeEach(() => {
-	authState.userId = null;
-	authState.orgId = null;
-});
 
 describe("domainProject onboarding access", () => {
 	it("returns null from get when the org has no project", async () => {
@@ -185,7 +164,7 @@ describe("domainProject onboarding access", () => {
 
 		expect(project?.id).toBe(row.id);
 		expect(project?.domain).toBe("ready.example");
-		expect(project?.clerkOrganizationId).toBe("org_ready");
+		expect(project?.organizationId).toBe("org_ready");
 	});
 
 	it("creates a project for an org that has none and stores ctx.orgId", async () => {
@@ -195,13 +174,13 @@ describe("domainProject onboarding access", () => {
 		const created = await caller.domainProject.create({
 			domain: "example.com",
 			logoUrl: "https://example.com/logo.png",
-			clerkOrganizationId: "org_attacker",
+			organizationId: "org_attacker",
 		});
 
-		expect(created.clerkOrganizationId).toBe("org_new");
+		expect(created.organizationId).toBe("org_new");
 		expect(created.domain).toBe("example.com");
 		expect(memory.rows).toHaveLength(1);
-		expect(memory.rows[0]?.clerkOrganizationId).toBe("org_new");
+		expect(memory.rows[0]?.organizationId).toBe("org_new");
 	});
 
 	it("rejects a second create for the same org with CONFLICT", async () => {

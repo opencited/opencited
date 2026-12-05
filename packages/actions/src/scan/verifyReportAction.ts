@@ -117,7 +117,6 @@ export const verifyReportAction = async (params: {
 		probeDeps,
 		options: {
 			sendFullReportEmail: true,
-			joinWaitlist: true,
 		},
 	});
 

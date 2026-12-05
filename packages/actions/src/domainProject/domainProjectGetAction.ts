@@ -10,14 +10,14 @@ export const getDomainProjectContextSchema = baseActionContextSchema;
 
 export const getDomainProjectAction = async (params: {
 	ctx: z.infer<typeof getDomainProjectContextSchema>;
-	clerkOrganizationId: string;
+	organizationId: string;
 }) => {
-	const { ctx, clerkOrganizationId } = params;
+	const { ctx, organizationId } = params;
 
 	const result = await ctx.db
 		.select()
 		.from(domainProjectTable)
-		.where(eq(domainProjectTable.clerkOrganizationId, clerkOrganizationId))
+		.where(eq(domainProjectTable.organizationId, organizationId))
 		.limit(1);
 
 	return result[0] || null;
@@ -25,7 +25,7 @@ export const getDomainProjectAction = async (params: {
 
 export const getDomainProjectHandler = async (params: {
 	ctx: z.infer<typeof getDomainProjectContextSchema>;
-	clerkOrganizationId: string;
+	organizationId: string;
 }) => {
 	return getDomainProjectAction(params);
 };

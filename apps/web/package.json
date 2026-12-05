@@ -12,7 +12,7 @@
 		"inspect": "npx workflow web"
 	},
 	"dependencies": {
-		"@clerk/nextjs": "catalog:",
+		"@opencited/auth": "workspace:*",
 		"@opencited/db": "workspace:*",
 		"@opencited/trpc": "workspace:*",
 		"@opencited/ui": "*",
@@ -21,6 +21,7 @@
 		"@trpc/client": "catalog:",
 		"@trpc/server": "catalog:",
 		"@trpc/tanstack-react-query": "catalog:",
+		"better-auth": "catalog:",
 		"clsx": "catalog:",
 		"date-fns": "catalog:",
 		"dompurify": "catalog:",

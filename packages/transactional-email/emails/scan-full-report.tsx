@@ -148,7 +148,7 @@ export function ScanFullReportEmail({
 		<EmailLayout
 			preview={`${domain} scored ${score}/100 — ${readinessMeta.label}`}
 			title="Your full scan report"
-			footerNote="You unlocked this report on OpenCited. We'll email you when we launch if you joined the waitlist."
+			footerNote="You unlocked this report on OpenCited."
 		>
 			<Text style={intro}>
 				Here is your full AI readiness scan for{" "}

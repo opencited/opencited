@@ -145,7 +145,6 @@ export const requestReportAction = async (params: {
 			probeDeps,
 			options: {
 				sendFullReportEmail: false,
-				joinWaitlist: false,
 			},
 		});
 

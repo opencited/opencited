@@ -8,17 +8,14 @@ import "../../packages/db/src/env";
 import "../../packages/queue/src/env";
 import "../../packages/actions/src/env";
 import "../../packages/browser-crawler/src/env";
+import "../../packages/auth/src/env";
 
 export const env = createEnv({
 	server: {
-		CLERK_SECRET_KEY: z.string().min(1),
+		BETTER_AUTH_SECRET: z.string().min(32),
+		BETTER_AUTH_URL: z.string().url().optional(),
 		VERCEL_URL: z.string().optional(),
 	},
-	client: {
-		NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: z.string().min(1),
-	},
-	experimental__runtimeEnv: {
-		NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY:
-			process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY,
-	},
+	experimental__runtimeEnv: {},
+	emptyStringAsUndefined: true,
 });

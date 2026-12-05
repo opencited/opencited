@@ -15,7 +15,6 @@
 		"test:integration": "RUN_INTEGRATION=1 bun test test/integration"
 	},
 	"dependencies": {
-		"@clerk/nextjs": "catalog:",
 		"@opencited/crawler": "workspace:*",
 		"@opencited/db": "workspace:*",
 		"@opencited/logger": "workspace:*",

@@ -1,12 +1,16 @@
-import { auth } from "@clerk/nextjs/server";
-import { TRPCError, initTRPC } from "@trpc/server";
+import { baseActionContextSchema } from "@opencited/actions";
+import {
+	getSession as defaultGetSession,
+	type SessionInfo,
+} from "@opencited/auth";
+import { type Db, domainProjectTable, getFreshDbInstance } from "@opencited/db";
+import { initTRPC, TRPCError } from "@trpc/server";
 import { eq } from "drizzle-orm";
 import { ZodError } from "zod";
-import { baseActionContextSchema } from "@opencited/actions";
-import { type Db, domainProjectTable, getFreshDbInstance } from "@opencited/db";
 
 export type Context = {
 	userId: string | null;
+	orgId: string | null;
 	isAuthenticated: boolean;
 	db: Db;
 	ip?: string;
@@ -14,12 +18,23 @@ export type Context = {
 
 export { baseActionContextSchema };
 
-export const createTRPCContext = async (options?: {
+export const createTRPCContext = async (options: {
+	headers: Headers;
 	ip?: string;
+	getSession?: (headers: Headers) => Promise<SessionInfo | null>;
 }): Promise<Context> => {
-	const { userId, isAuthenticated } = await auth();
+	const readSession = options.getSession ?? defaultGetSession;
+	const session = await readSession(options.headers);
 	const db = getFreshDbInstance();
-	return { userId, isAuthenticated, db, ip: options?.ip };
+	// getSession verifies activeOrganizationId against the current member rows,
+	// so a removed member or deleted organization produces orgId: null here.
+	return {
+		userId: session?.userId ?? null,
+		orgId: session?.orgId ?? null,
+		isAuthenticated: session != null,
+		db,
+		ip: options.ip,
+	};
 };
 
 export type TRPCContext = Awaited<ReturnType<typeof createTRPCContext>>;
@@ -54,13 +69,12 @@ export const protectedProcedure = publicProcedure.use(({ ctx, next }) => {
 // Signed-in org member, with or without a domain project. Used by onboarding
 // before the first project row exists. Everything else stays on
 // orgProtectedProcedure, which still requires the project.
-export const orgOnlyProcedure = publicProcedure.use(async ({ ctx, next }) => {
+export const orgOnlyProcedure = publicProcedure.use(({ ctx, next }) => {
 	if (!ctx.userId) {
 		throw new TRPCError({ code: "UNAUTHORIZED" });
 	}
 
-	const { orgId } = await auth();
-	if (!orgId) {
+	if (!ctx.orgId) {
 		throw new TRPCError({
 			code: "UNAUTHORIZED",
 			message: "Organization not found",
@@ -69,15 +83,14 @@ export const orgOnlyProcedure = publicProcedure.use(async ({ ctx, next }) => {
 
 	return next({
 		ctx: {
-			orgId,
+			orgId: ctx.orgId,
 		} as const,
 	});
 });
 
 export const orgProtectedProcedure = publicProcedure.use(
 	async ({ ctx, next }) => {
-		const { orgId } = await auth();
-		if (!orgId) {
+		if (!ctx.orgId) {
 			throw new TRPCError({
 				code: "UNAUTHORIZED",
 				message: "Organization not found",
@@ -87,7 +100,7 @@ export const orgProtectedProcedure = publicProcedure.use(
 		const domainProjectResult = await ctx.db
 			.select()
 			.from(domainProjectTable)
-			.where(eq(domainProjectTable.clerkOrganizationId, orgId))
+			.where(eq(domainProjectTable.organizationId, ctx.orgId))
 			.limit(1);
 
 		const domainProject = domainProjectResult[0];
@@ -100,7 +113,7 @@ export const orgProtectedProcedure = publicProcedure.use(
 
 		return next({
 			ctx: {
-				orgId,
+				orgId: ctx.orgId,
 				domainProject,
 			} as const,
 		});

@@ -11,14 +11,14 @@ export const deleteProxyConfigContextSchema = baseActionContextSchema;
 export const deleteProxyConfigAction = async (params: {
 	input: z.infer<typeof deleteProxyConfigInputSchema>;
 	ctx: z.infer<typeof deleteProxyConfigContextSchema>;
-	clerkOrganizationId: string;
+	organizationId: string;
 }) => {
-	const { ctx, clerkOrganizationId } = params;
+	const { ctx, organizationId } = params;
 
 	const domainProject = await ctx.db
 		.select({ id: domainProjectTable.id })
 		.from(domainProjectTable)
-		.where(eq(domainProjectTable.clerkOrganizationId, clerkOrganizationId));
+		.where(eq(domainProjectTable.organizationId, organizationId));
 
 	if (!domainProject[0]) {
 		throw new TRPCError({
@@ -45,7 +45,7 @@ export const deleteProxyConfigAction = async (params: {
 export const deleteProxyConfigHandler = async (params: {
 	input: z.infer<typeof deleteProxyConfigInputSchema>;
 	ctx: z.infer<typeof deleteProxyConfigContextSchema>;
-	clerkOrganizationId: string;
+	organizationId: string;
 }) => {
 	return deleteProxyConfigAction(params);
 };

@@ -10,13 +10,13 @@ export const deleteDomainProjectContextSchema = baseActionContextSchema;
 
 export const deleteDomainProjectAction = async (params: {
 	ctx: z.infer<typeof deleteDomainProjectContextSchema>;
-	clerkOrganizationId: string;
+	organizationId: string;
 }) => {
-	const { ctx, clerkOrganizationId } = params;
+	const { ctx, organizationId } = params;
 
 	const result = await ctx.db
 		.delete(domainProjectTable)
-		.where(eq(domainProjectTable.clerkOrganizationId, clerkOrganizationId))
+		.where(eq(domainProjectTable.organizationId, organizationId))
 		.returning();
 
 	return result[0] || null;
@@ -24,7 +24,7 @@ export const deleteDomainProjectAction = async (params: {
 
 export const deleteDomainProjectHandler = async (params: {
 	ctx: z.infer<typeof deleteDomainProjectContextSchema>;
-	clerkOrganizationId: string;
+	organizationId: string;
 }) => {
 	return deleteDomainProjectAction(params);
 };

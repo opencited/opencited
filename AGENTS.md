@@ -38,7 +38,7 @@ Runs on every `git commit` via Husky. The `prepare` script in root `package.json
 
 ## Git operations
 
-Agents MUST NOT use `git commit` or `git push`. Git is only to be used for read-only operations (e.g., `git status`, `git diff`, `git log`).
+Agents MUST NOT use `git commit` or `git push` until unless user asked for it in explict message. Git is only to be used for read-only operations (e.g., `git status`, `git diff`, `git log`).
 
 ## Monorepo structure
 
@@ -51,6 +51,7 @@ Agents MUST NOT use `git commit` or `git push`. Git is only to be used for read-
 | `packages/crawler` | `@opencited/crawler` | Sitemap fetching and parsing (used by tRPC) |
 | `packages/browser-crawler` | `@opencited/browser-crawler` | Browser automation with Camoufox (Strategy Pattern + Orchestrator) |
 | `packages/logger` | `@opencited/logger` | Structured logging with pluggable transports (Console, Axiom) |
+| `packages/auth` | `@opencited/auth` | Better Auth server/client (Google OAuth, magic link, organizations) |
 | `packages/actions` | `@opencited/actions` | Vercel Workflow SDK actions (DB operations) |
 | `packages/transactional-email` | `@opencited/transactional-email` | React Email templates (scan verification + report) |
 | `packages/queue` | `@opencited/queue` | BullMQ job registry and dispatch (shared between tRPC and worker) |
@@ -94,9 +95,9 @@ const url = env.DATABASE_URL;
 
 `turborepo` `globalEnv` includes all env vars required during builds.
 
-## Clerk Authentication
+## Better Auth
 
-`apps/web` uses Clerk for auth with Next.js App Router. Keys are declared in `turbo.json` `globalEnv` so they are available during builds.
+`apps/web` uses Better Auth with Next.js App Router. Sign-in is Google OAuth plus email magic link; organizations come from Better Auth's organization plugin. Auth env vars are declared in `turbo.json` `globalEnv` so they are available during builds. `apps/web/app/api/auth/[...all]/route.ts` mounts the handler, and `@opencited/auth` is the only package that reads the auth secrets.
 
 ## Architecture Rules
 
@@ -104,7 +105,7 @@ const url = env.DATABASE_URL;
 - **One organization = One domainProject = One brand** (1:1:1 mapping)
 - `domainProject` is the canonical brand entity for the workspace
 - All feature tables (crawls, mentions, references, competitors) reference `domainProjectId`
-- Do NOT create separate `brand` tables or link feature data to `clerkOrganizationId`
+- Do NOT create separate `brand` tables or link feature data to an auth-provider organization id; use `domainProject.organizationId`
 - `domainProject` fields: `domain` (primary URL), `name` (display name), `aliases` (JSONB array for mention detection), `logoUrl`, `active`
 
 ## UI Component Rules

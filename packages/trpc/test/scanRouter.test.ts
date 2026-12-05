@@ -2,10 +2,24 @@ import { describe, expect, it } from "bun:test";
 import type { TRPCError } from "@trpc/server";
 import { appRouter } from "../src/router/root";
 
+const fakeDb = {
+	insert: () => ({
+		values: () => ({
+			returning: async () => [{ id: "funnel_event_test" }],
+		}),
+	}),
+	update: () => ({
+		set: () => ({
+			where: async () => [],
+		}),
+	}),
+};
+
 const caller = appRouter.createCaller({
 	userId: null,
+	orgId: null,
 	isAuthenticated: false,
-	db: null as never,
+	db: fakeDb as never,
 });
 
 async function captureError(

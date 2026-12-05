@@ -10,7 +10,7 @@ This repo is configured for [Cursor](https://cursor.com) agents. Legacy OpenCode
 | `.cursor/hooks.json` | Impeccable design hook on `preToolUse` (blocks bad UI writes before they land). |
 | `.cursor/skills/*` | Repo workflows: `czg-commit`, `close-github-issue`, `ui-audit`. |
 | `.cursor/agents/*` | Impeccable subagents (finish reviewer, documenter, etc.). |
-| `.agents/skills/*` | Shared agent skills (Clerk, Next.js, Impeccable, workflow, …). |
+| `.agents/skills/*` | Shared agent skills (Next.js, Impeccable, workflow, …). |
 | `AGENTS.md` | Root agent instructions (also applied as Cursor rules). |
 
 ## One-time setup per machine

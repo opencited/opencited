@@ -10,6 +10,7 @@ const handler = (req: Request) =>
 		router: appRouter,
 		createContext: () =>
 			createTRPCContext({
+				headers: req.headers,
 				ip:
 					req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
 					undefined,

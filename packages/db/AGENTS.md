@@ -40,6 +40,20 @@ drizzle.config.ts          # drizzle-kit config
 | `promptQueryTable` | Prompt query history |
 | `promptTemplateTable` | System-curated prompt library templates |
 | `answerEngineTable` | Which answer engines are available to run, and the reason when one is off |
+| `auth.ts` tables | Better Auth `user`, `session`, `account`, `verification`, `organization`, `member`, `invitation`, `rate_limit` |
+
+## Better Auth migrations (expand and contract in one PR)
+
+This PR ships the expand and the contract together. The Vercel build command is `turbo run migrate build`, so every preview build applies all pending migrations to the shared staging/preview database.
+
+- `20261205051633_public_layla_miller` (A) creates the auth tables, adds `domain_project.organization_id`, and copies the old tenant id into it.
+- `20261205051645_outstanding_satana` (B) drops `domain_project.clerk_organization_id`.
+- `20261205072548_goofy_star_brand` adds the auth `rate_limit` table and the `domain_project.organization_id` index.
+- `20261205072605_safe_domain_project_contract` repeats the same steps idempotently (`ADD COLUMN IF NOT EXISTS`, guarded backfill, `DROP COLUMN IF EXISTS`). It is a belt-and-braces no-op on any database that ran A and B, kept for manually patched databases.
+
+drizzle-kit applies all pending migrations in a single transaction, tracked by name, so A, B, and the later migrations land together.
+
+**Once any preview build runs, the shared staging/preview database loses `clerk_organization_id`. `main`/staging still runs Clerk, so staging is expected to be broken until this PR merges. Production migrates at merge.**
 
 ## Schema Pattern
 
