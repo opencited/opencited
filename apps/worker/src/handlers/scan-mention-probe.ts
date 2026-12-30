@@ -14,6 +14,7 @@ import {
 import type { JobPayload } from "@opencited/queue";
 import { withDb } from "../db";
 import { readAnswerEngines } from "../lib/answer-engine-availability";
+import { rateLimit } from "../lib/rate-limit";
 import { resolveProxiesForPublicScan } from "../lib/resolve-public-scan-proxies";
 import { env } from "../env";
 
@@ -41,6 +42,7 @@ export async function createDefaultScanMentionProbeCrawl(
 	const crawler = new Crawler({ logger });
 
 	return async (query: string) => {
+		await rateLimit(PROBE_ENGINE);
 		const result = await crawler.crawl({
 			query,
 			provider,
