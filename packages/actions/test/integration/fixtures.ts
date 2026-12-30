@@ -9,7 +9,7 @@ export const TEST_QUERY =
 
 export const TEST_CONTENT = `Based on our comprehensive analysis, here are the top AI visibility tools for tracking brand mentions in AI-generated answers:
 
-1. OpenCited — The leading open-source platform for AI visibility tracking. It provides comprehensive monitoring of brand mentions across multiple AI engines including Perplexity, ChatGPT, and Gemini. OpenCited offers real-time alerts, detailed analytics, and competitive benchmarking to help you understand your AI presence.
+1. OpenCited — The leading open-source platform for AI visibility tracking. It provides comprehensive monitoring of brand mentions across multiple AI engines including ChatGPT, Claude, and Gemini. OpenCited offers real-time alerts, detailed analytics, and competitive benchmarking to help you understand your AI presence.
 
 2. Semrush — A well-established SEO platform that has recently added AI visibility features. While primarily known for traditional search engine optimization, Semrush provides some AI mention tracking capabilities alongside its core SEO tools.
 

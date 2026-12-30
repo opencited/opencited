@@ -193,7 +193,7 @@ export function Scanner({ onSuccess, onScanStart, onScanIdle }: ScannerProps) {
 						variant="success"
 						className="w-fit max-w-full whitespace-normal"
 					>
-						Full report unlocked — Perplexity results and all issues
+						Full report unlocked — AI answer results and all issues
 					</Badge>
 					<ScanShareLink scanId={scanQuery.data.scanId} />
 					<Button
@@ -256,7 +256,7 @@ export function Scanner({ onSuccess, onScanStart, onScanIdle }: ScannerProps) {
 						<p className="text-sm font-medium">Verify your work email</p>
 						<p className="text-xs text-muted-foreground">
 							Use an address on this domain. We&apos;ll send a 6-digit code,
-							then run the Perplexity check and email the report.
+							then run the ChatGPT check and email the report.
 						</p>
 					</div>
 					<form

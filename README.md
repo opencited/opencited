@@ -1,6 +1,6 @@
 # OpenCited
 
-OpenCited is an open-source platform for Answer Engine Optimization (AEO) — helping you analyze, track, and improve your website's visibility in AI-powered answer engines like ChatGPT, Perplexity, Google AI Overviews, Claude, Gemini, and more.
+OpenCited is an open-source platform for Answer Engine Optimization (AEO) — helping you analyze, track, and improve your website's visibility in AI-powered answer engines. ChatGPT is supported today, with more engines planned.
 
 Built for developers, indie hackers, and marketing teams who want to understand and act on where they appear (or don't) in AI-generated answers — without paying $200-500/month for closed-source tools.
 
@@ -63,7 +63,7 @@ visibilityScore = 0.35 × mentionScore
 
 ### Worked example
 
-A user tracks 2 competitors for their brand `MyBrand` and runs 3 crawls of one prompt on Perplexity:
+A user tracks 2 competitors for their brand `MyBrand` and runs 3 crawls of one prompt on ChatGPT:
 
 | Crawl | Mention | Position | Citation | Sentiment | Co-mention | Composite |
 |-------|---------|----------|----------|-----------|------------|-----------|
@@ -74,9 +74,9 @@ A user tracks 2 competitors for their brand `MyBrand` and runs 3 crawls of one p
 After min-max normalisation against the peer set:
 
 ```
-visibilityScore(MyBrand, Perplexity) = 0.35×100 + 0.25×100 + 0.20×0 + 0.10×57 + 0.10×50
-                                     = 35 + 25 + 0 + 5.7 + 5
-                                     → 71
+visibilityScore(MyBrand, ChatGPT) = 0.35×100 + 0.25×100 + 0.20×0 + 0.10×57 + 0.10×50
+                                  = 35 + 25 + 0 + 5.7 + 5
+                                  → 71
 ```
 
 ### v1 known limitations

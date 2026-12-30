@@ -2,7 +2,6 @@ import type { CrawlProvider } from "@opencited/db";
 import { dispatch, type JobPayload } from "./index";
 
 const CRAWL_JOB_NAMES: Record<CrawlProvider, string> = {
-	perplexity: "perplexity-crawl",
 	chatgpt: "chatgpt-crawl",
 };
 
@@ -16,12 +15,12 @@ export function getJobNameForProvider(provider: CrawlProvider): string {
 	return jobName;
 }
 
-type CrawlJobPayload = JobPayload<"perplexity-crawl">;
+type CrawlJobPayload = JobPayload<"chatgpt-crawl">;
 
 export async function dispatchCrawlJob(
 	provider: CrawlProvider,
 	payload: Omit<CrawlJobPayload, "provider"> & { provider: CrawlProvider },
 ): Promise<{ jobId: string }> {
 	const jobName = getJobNameForProvider(provider);
-	return dispatch(jobName as "perplexity-crawl", payload as CrawlJobPayload);
+	return dispatch(jobName as "chatgpt-crawl", payload as CrawlJobPayload);
 }

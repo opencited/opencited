@@ -16,16 +16,6 @@ const crawlJobPayload = z.object({
 });
 
 export const jobs = {
-	"perplexity-crawl": {
-		payload: crawlJobPayload,
-		options: {
-			attempts: 0,
-			backoff: {
-				type: "exponential",
-				delay: 1000,
-			},
-		},
-	},
 	"chatgpt-crawl": {
 		payload: crawlJobPayload,
 		options: {

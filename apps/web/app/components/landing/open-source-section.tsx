@@ -33,7 +33,7 @@ const CARDS = [
 	{
 		icon: RealEnginesIcon,
 		title: "Real engines, not simulations",
-		body: "ChatGPT and Perplexity, not synthetic answers.",
+		body: "Answers from ChatGPT itself, not synthetic ones.",
 	},
 ] as const;
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bun
-import { Crawler, createLogger, PerplexityProvider } from "../src/index";
+import { Crawler, createLogger, ChatGPTProvider } from "../src/index";
 
 const QUERY =
   process.env.QUERY ??
@@ -138,10 +138,10 @@ const logger = createLogger({ level: "info" });
 
 async function main() {
   const crawler = new Crawler({ logger });
-  const provider = new PerplexityProvider(logger);
+  const provider = new ChatGPTProvider(logger);
 
   logger.info("=" .repeat(60));
-  logger.info("STEP 1: CRAWLING PERPLEXITY");
+  logger.info("STEP 1: CRAWLING CHATGPT");
   logger.info("=" .repeat(60));
   logger.info(`Query: ${QUERY}`);
   logger.info(`Target Brand: ${TARGET_BRAND}`);

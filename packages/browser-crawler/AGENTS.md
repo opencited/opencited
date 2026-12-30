@@ -8,7 +8,7 @@ Browser automation with Camoufox for web crawling and data extraction from dynam
 
 **Strategy Pattern + Orchestrator + Factory Registry:**
 
-- **Providers** (`CrawlerProvider` interface): Implement provider-specific automation (Perplexity, ChatGPT, etc.)
+- **Providers** (`CrawlerProvider` interface): Implement provider-specific automation (ChatGPT today)
 - **Crawler** (Orchestrator): Manages browser lifecycle, error handling, logging
 - **Provider Factory** (`providerFactory` in `providers/factory.ts`): Maps a provider name string to a constructor. The worker calls `createProvider(name)` and gets back a configured instance. Adding a new provider means one new file in `providers/` and one entry in the factory map.
 - **Actions**: Low-level page interaction wrappers (click, type, etc.)
@@ -31,7 +31,6 @@ src/
     ├── types.ts       # provider types (InlineLink, CrawlResult, etc.)
     ├── factory.ts     # providerFactory — name → constructor map
     ├── index.ts       # provider exports
-    ├── perplexity.ts  # Perplexity.ai provider
     └── chatgpt.ts     # ChatGPT provider
 ```
 
@@ -40,7 +39,6 @@ src/
 | Export | Type | Purpose |
 |--------|------|---------|
 | `Crawler` | Class | High-level crawl orchestrator |
-| `PerplexityProvider` | Class | Perplexity.ai automation |
 | `ChatGPTProvider` | Class | ChatGPT automation (chatgpt.com, ProseMirror editor) |
 | `createProvider` | Function | Factory — instantiate a provider by name |
 | `providerRegistry` | Object | Map of provider name → constructor |
@@ -69,16 +67,6 @@ const result = await crawler.crawl({
 
 ## Provider Reference
 
-### Perplexity
-
-- **URL:** `https://www.perplexity.ai/`
-- **Auth:** `requiresAuth: false`
-- **Input:** `<textarea id="ask-input">`, Enter to submit
-- **Response container:** `.prose` inside `div[id^="markdown-content-"]`, with fallbacks under `main` when markup changes
-- **Inline links:** Extracts `<a>` elements from the answer prose. Each link has a URL, title (anchor text), domain. Extracted into `InlineLink[]` and saved with `kind = 'inline-link'`.
-- **Streaming:** Stop-generating button (visible + enabled) plus content/copy-button stability; dismiss cookie/sign-in overlays with Escape
-- **Cloudflare:** May show a challenge. `waitForCloudflareChallenge()` polls up to 15s.
-
 ### ChatGPT
 
 - **URL:** `https://chatgpt.com/`
@@ -92,7 +80,7 @@ const result = await crawler.crawl({
   - **Source panel links:** When the side-panel "Sources" UI is available, the provider opens it and extracts links. Saved with `kind = 'source-panel'`.
   - Both are returned in `structured.inlineLinks` and `structured.sourcePanelLinks` respectively.
 - **Streaming:** No dedicated stop button. Detect via content stability — poll the response text, wait for it to remain unchanged for 3 consecutive checks (~6s).
-- **Bot detection:** More aggressive than Perplexity. Camoufox with the default config passes through, but a Google sign-in modal appears on detected automation. Apply the `CRAWL_RATE_LIMITS` env var with a conservative RPS for `chatgpt` (e.g. `0.2`).
+- **Bot detection:** Aggressive. Camoufox with the default config passes through, but a Google sign-in modal appears on detected automation. Apply the `CRAWL_RATE_LIMITS` env var with a conservative RPS for `chatgpt` (e.g. `0.2`).
 - **Empty state:** Before any query, the page shows "Ready when you are." or "What's on your mind today?" — the response container will be empty. After submitting, the user message appears in a `[data-message-id]` div followed by the assistant's response in another `[data-message-id]` div.
 
 ## Lifecycle Hooks
@@ -154,7 +142,6 @@ points with growing wait windows).
 
    ```typescript
    export const providerRegistry = {
-     perplexity: PerplexityProvider,
      chatgpt: ChatGPTProvider,
      "my-provider": MyProvider,  // ← add this
    };

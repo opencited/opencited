@@ -350,20 +350,19 @@ function build(canvas: SvgCanvas, layout: AnswerLayout) {
 	canvas.stroke(
 		"path",
 		{
-			d: `M${engineIconX},${engineIconY - 6.5} V${engineIconY + 6.5} M${engineIconX - 5.5},${engineIconY - 3.5} L${engineIconX + 5.5},${engineIconY + 3.5} M${engineIconX + 5.5},${engineIconY - 3.5} L${engineIconX - 5.5},${engineIconY + 3.5}`,
+			d: `M${engineIconX},${engineIconY - 6} L${engineIconX + 5.2},${engineIconY - 3} V${engineIconY + 3} L${engineIconX},${engineIconY + 6} L${engineIconX - 5.2},${engineIconY + 3} V${engineIconY - 3} Z`,
 		},
 		rowCell,
 		C.inkSoft,
 	);
 	canvas.text(
-		"Perplexity",
+		"ChatGPT",
 		rowLeft + 37,
 		rowBaseline,
 		{ "font-size": valueSize, "font-weight": 550, fill: C.ink },
 		rowCell,
 	);
-	const queryX =
-		rowLeft + 37 + canvas.measure("Perplexity", valueSize, 550) + 14;
+	const queryX = rowLeft + 37 + canvas.measure("ChatGPT", valueSize, 550) + 14;
 	const querySize = mobile
 		? Math.min(
 				12,
@@ -493,13 +492,13 @@ function build(canvas: SvgCanvas, layout: AnswerLayout) {
 	canvas.stroke(
 		"path",
 		{
-			d: `M${headerIconX},${headerIconY - 6.5} V${headerIconY + 6.5} M${headerIconX - 5.5},${headerIconY - 3.5} L${headerIconX + 5.5},${headerIconY + 3.5} M${headerIconX + 5.5},${headerIconY - 3.5} L${headerIconX - 5.5},${headerIconY + 3.5}`,
+			d: `M${headerIconX},${headerIconY - 6} L${headerIconX + 5.2},${headerIconY - 3} V${headerIconY + 3} L${headerIconX},${headerIconY + 6} L${headerIconX - 5.2},${headerIconY + 3} V${headerIconY - 3} Z`,
 		},
 		header,
 		C.inkSoft,
 	);
 	canvas.text(
-		"PERPLEXITY  ·  ANSWER",
+		"CHATGPT  ·  ANSWER",
 		contentX + 20,
 		contentY + 26,
 		{ class: "mono", "font-size": 11, fill: C.text },
@@ -801,12 +800,12 @@ function build(canvas: SvgCanvas, layout: AnswerLayout) {
 		(group) => {
 			canvas.stroke(
 				"path",
-				{ d: "M0,-6.5 V6.5 M-5.5,-3.5 L5.5,3.5 M5.5,-3.5 L-5.5,3.5" },
+				{ d: "M0,-6 L5.2,-3 V3 L0,6 L-5.2,3 V-3 Z" },
 				group,
 				C.inkSoft,
 			);
 			canvas.text(
-				"PERPLEXITY",
+				"CHATGPT",
 				14,
 				4,
 				{ class: "mono", "font-size": 11, fill: C.text },

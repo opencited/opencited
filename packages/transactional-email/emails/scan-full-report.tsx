@@ -201,7 +201,7 @@ export function ScanFullReportEmail({
 			</Heading>
 			{probe.status === "pending" ? (
 				<Text style={intro}>
-					We&apos;re running a live Perplexity check for category queries about
+					We&apos;re running a live ChatGPT check for category queries about
 					your brand. Open your scan page to see Visible / Not visible results
 					when it finishes. Your technical report below is complete.
 				</Text>

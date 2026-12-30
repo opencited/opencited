@@ -15,10 +15,15 @@ import {
 import {
 	CRAWL_HEALTH_DAILY_EVENT,
 	CRAWL_HEALTH_EVENT,
+	type CrawlHealthEngine,
 	classifyCrawlResult,
 	proxyServerLabel,
 	worstCrawlHealthStatus,
 } from "../src/lib/crawl-health";
+
+// The handler loops over engines one at a time. ChatGPT is the only real one, so
+// a stand-in keeps the skip, ordering and summary behaviour covered.
+const OTHER_ENGINE = "other-engine" as CrawlHealthEngine;
 
 type RecordedLog = {
 	level: "debug" | "info" | "warn" | "error";
@@ -54,12 +59,12 @@ function mergeContext(args: unknown[]): Record<string, unknown> {
 }
 
 function engineAvailability(
-	key: "chatgpt" | "perplexity",
+	key: CrawlHealthEngine,
 	enabled: boolean,
 ): AnswerEngineAvailability {
 	return {
 		key,
-		displayName: key === "chatgpt" ? "ChatGPT" : "Perplexity",
+		displayName: key === "chatgpt" ? "ChatGPT" : "Other engine",
 		enabled,
 		disabledReason: enabled ? null : "Temporarily paused for maintenance.",
 		sortOrder: 10,
@@ -67,7 +72,7 @@ function engineAvailability(
 }
 
 function crawlResult(
-	provider: "chatgpt" | "perplexity",
+	provider: CrawlHealthEngine,
 	options: {
 		contentLength?: number;
 		inlineLinks?: number;
@@ -114,10 +119,9 @@ function crawlResult(
 }
 
 function makeJob(
-	data: {
-		trigger: "schedule" | "manual";
-		engines?: ("chatgpt" | "perplexity")[];
-	} = { trigger: "schedule" },
+	data: { trigger: "schedule" | "manual"; engines?: CrawlHealthEngine[] } = {
+		trigger: "schedule",
+	},
 ) {
 	return {
 		id: "crawl-health-check-job-1",
@@ -129,7 +133,7 @@ function defaultDeps(overrides: Record<string, unknown> = {}) {
 	return {
 		readEngines: async () => [
 			engineAvailability("chatgpt", true),
-			engineAvailability("perplexity", true),
+			engineAvailability(OTHER_ENGINE, true),
 		],
 		resolveProxies: async () => [{ server: "http://proxy.local:8000" }],
 		describeProxySource: () => "proxy_server" as const,
@@ -240,21 +244,21 @@ describe("proxyServerLabel", () => {
 });
 
 describe("handleCrawlHealthCheck", () => {
-	it("logs one event per enabled engine plus a daily summary", async () => {
+	it("logs one event per requested engine plus a daily summary", async () => {
 		const { logger, logs } = makeLogger();
 		const flushMock = mock(async () => {});
 		const crawled: string[] = [];
 
 		await handleCrawlHealthCheck(
-			makeJob(),
+			makeJob({ trigger: "schedule", engines: ["chatgpt", OTHER_ENGINE] }),
 			logger,
 			defaultDeps({
 				readEngines: async () => [
 					engineAvailability("chatgpt", true),
-					engineAvailability("perplexity", false),
+					engineAvailability(OTHER_ENGINE, false),
 				],
 				flush: flushMock,
-				createRunner: (engine: "chatgpt" | "perplexity") => ({
+				createRunner: (engine: CrawlHealthEngine) => ({
 					crawl: async () => {
 						crawled.push(engine);
 						return crawlResult(engine, {
@@ -299,8 +303,8 @@ describe("handleCrawlHealthCheck", () => {
 		});
 		expect(typeof chatgpt?.durationMs).toBe("number");
 
-		const perplexity = events.find((event) => event.engine === "perplexity");
-		expect(perplexity).toMatchObject({
+		const other = events.find((event) => event.engine === OTHER_ENGINE);
+		expect(other).toMatchObject({
 			status: "skipped",
 			contentLength: null,
 			sourcesCount: null,
@@ -323,7 +327,6 @@ describe("handleCrawlHealthCheck", () => {
 			event: CRAWL_HEALTH_DAILY_EVENT,
 			overallStatus: "ok",
 			chatgptStatus: "ok",
-			perplexityStatus: "skipped",
 			enginesRun: 1,
 			enginesSkipped: 1,
 			trigger: "schedule",
@@ -367,10 +370,10 @@ describe("handleCrawlHealthCheck", () => {
 		const crawled: string[] = [];
 
 		await handleCrawlHealthCheck(
-			makeJob({ trigger: "manual", engines: ["perplexity"] }),
+			makeJob({ trigger: "manual", engines: [OTHER_ENGINE] }),
 			logger,
 			defaultDeps({
-				createRunner: (engine: "chatgpt" | "perplexity") => ({
+				createRunner: (engine: CrawlHealthEngine) => ({
 					crawl: async () => {
 						crawled.push(engine);
 						return crawlResult(engine);
@@ -380,12 +383,11 @@ describe("handleCrawlHealthCheck", () => {
 			}),
 		);
 
-		expect(crawled).toEqual(["perplexity"]);
+		expect(crawled).toEqual([OTHER_ENGINE]);
 		expect(engineEvents(logs)).toHaveLength(1);
 		expect(dailyEvents(logs)[0]?.context).toMatchObject({
 			trigger: "manual",
 			chatgptStatus: "skipped",
-			perplexityStatus: "ok",
 			enginesRun: 1,
 			enginesSkipped: 1,
 		});
@@ -675,23 +677,23 @@ describe("handleCrawlHealthCheck", () => {
 		const { logger, logs } = makeLogger();
 		let chatgptSignal: AbortSignal | undefined;
 		let chatgptSettledAt = 0;
-		let perplexityStartedAt = 0;
+		let otherStartedAt = 0;
 
 		await handleCrawlHealthCheck(
-			makeJob({ trigger: "manual", engines: ["chatgpt", "perplexity"] }),
+			makeJob({ trigger: "manual", engines: ["chatgpt", OTHER_ENGINE] }),
 			logger,
 			defaultDeps({
 				readEngines: async () => [
 					engineAvailability("chatgpt", true),
-					engineAvailability("perplexity", true),
+					engineAvailability(OTHER_ENGINE, true),
 				],
 				perEngineTimeoutMs: 10,
 				abortGraceMs: 200,
-				createRunner: (engine: "chatgpt" | "perplexity") => ({
+				createRunner: (engine: CrawlHealthEngine) => ({
 					crawl: ({ signal }) => {
-						if (engine === "perplexity") {
-							perplexityStartedAt = Date.now();
-							return Promise.resolve(crawlResult("perplexity"));
+						if (engine === OTHER_ENGINE) {
+							otherStartedAt = Date.now();
+							return Promise.resolve(crawlResult(OTHER_ENGINE));
 						}
 
 						chatgptSignal = signal;
@@ -715,7 +717,7 @@ describe("handleCrawlHealthCheck", () => {
 
 		expect(chatgptSignal?.aborted).toBe(true);
 		expect(chatgptSettledAt).toBeGreaterThan(0);
-		expect(perplexityStartedAt).toBeGreaterThanOrEqual(chatgptSettledAt);
+		expect(otherStartedAt).toBeGreaterThanOrEqual(chatgptSettledAt);
 
 		const events = engineEvents(logs);
 		expect(events).toHaveLength(2);
@@ -725,7 +727,7 @@ describe("handleCrawlHealthCheck", () => {
 			failureType: "timeout",
 			attemptCount: 3,
 		});
-		expect(events.find((event) => event.engine === "perplexity")).toMatchObject(
+		expect(events.find((event) => event.engine === OTHER_ENGINE)).toMatchObject(
 			{
 				status: "ok",
 			},
@@ -813,7 +815,7 @@ describe("handleCrawlHealthCheck", () => {
 		const { logger, logs } = makeLogger();
 
 		await handleCrawlHealthCheck(
-			makeJob(),
+			makeJob({ trigger: "schedule", engines: ["chatgpt", OTHER_ENGINE] }),
 			logger,
 			defaultDeps({
 				readEngines: async () => {

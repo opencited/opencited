@@ -26,18 +26,11 @@ const QUESTIONS = [
 
 type CellState = "C" | "N" | "R" | "M";
 /** C = cited + named, N = named only, R = cited only, M = missing. */
-const GRID: readonly (readonly [CellState, CellState])[] = [
-	["C", "N"],
-	["N", "C"],
-	["M", "R"],
-	["C", "M"],
-	["C", "C"],
-	["M", "N"],
-];
+const GRID: readonly CellState[] = ["C", "N", "M", "C", "R", "N"];
 
 const TREND = [41, 44, 43, 47, 50, 49, 54, 58] as const;
 
-const CELL_START = [1.3, 1.65] as const;
+const CELL_START = 1.3;
 const CELL_STEP = 0.3;
 const RUN_TIME = 0.38;
 const FLY_START = 4.75;
@@ -48,7 +41,7 @@ const SCORE_END = 6.9;
 type ReportLayout = SceneLayout & {
 	mobile: boolean;
 	questionFontSize: number;
-	columns: readonly [number, number];
+	engineColumn: number;
 	soonColumns: readonly number[];
 	headerY: number;
 	rows: readonly number[];
@@ -66,8 +59,8 @@ function layout(mobile: boolean): ReportLayout {
 			W: 1080,
 			H: 400,
 			questionFontSize: 14.5,
-			columns: [350, 460],
-			soonColumns: [552, 624],
+			engineColumn: 390,
+			soonColumns: [510, 606],
 			headerY: 24,
 			rows,
 			rowHeight: 46,
@@ -84,8 +77,8 @@ function layout(mobile: boolean): ReportLayout {
 		W: 345,
 		H: cardY + 180 + 4,
 		questionFontSize: 12,
-		columns: [204, 272],
-		soonColumns: [332],
+		engineColumn: 230,
+		soonColumns: [312],
 		headerY: 22,
 		rows,
 		rowHeight: 40,
@@ -144,35 +137,20 @@ function build(canvas: SvgCanvas, layout: ReportLayout) {
 		return { group };
 	};
 
-	const engineIcon = (
-		engine: 0 | 1,
-		x: number,
-		y: number,
-		parent: SVGElement,
-	) =>
-		engine === 0
-			? canvas.stroke(
-					"path",
-					{
-						d: `M${x},${y - 6} L${x + 5.2},${y - 3} V${y + 3} L${x},${y + 6} L${x - 5.2},${y + 3} V${y - 3} Z`,
-					},
-					parent,
-					C.inkSoft,
-				)
-			: canvas.stroke(
-					"path",
-					{
-						d: `M${x},${y - 6.5} V${y + 6.5} M${x - 5.5},${y - 3.5} L${x + 5.5},${y + 3.5} M${x + 5.5},${y - 3.5} L${x - 5.5},${y + 3.5}`,
-					},
-					parent,
-					C.inkSoft,
-				);
-
 	// --- column headers ----------------------------------------------------
-	const engineNames = ["ChatGPT", "Perplexity"] as const;
-	const headNodes = layout.columns.map((centerX, index) => {
+	const buildEngineHead = () => {
+		const name = "ChatGPT";
+		const centerX = layout.engineColumn;
 		const group = canvas.el("g", {}, grid);
-		const name = at(engineNames, index);
+		const drawIcon = (x: number, y: number) =>
+			canvas.stroke(
+				"path",
+				{
+					d: `M${x},${y - 6} L${x + 5.2},${y - 3} V${y + 3} L${x},${y + 6} L${x - 5.2},${y + 3} V${y - 3} Z`,
+				},
+				group,
+				C.inkSoft,
+			);
 		if (!mobile) {
 			const width = canvas.measure(name, 12.5, 550) + 40;
 			const x = centerX - width / 2;
@@ -182,7 +160,7 @@ function build(canvas: SvgCanvas, layout: ReportLayout) {
 				group,
 				C.inkSoft,
 			);
-			engineIcon(index === 0 ? 0 : 1, x + 15, layout.headerY + 0.5, group);
+			drawIcon(x + 15, layout.headerY + 0.5);
 			canvas.text(
 				name,
 				x + 27,
@@ -192,7 +170,7 @@ function build(canvas: SvgCanvas, layout: ReportLayout) {
 			);
 			return { group, box };
 		}
-		engineIcon(index === 0 ? 0 : 1, centerX, layout.headerY - 6, group);
+		drawIcon(centerX, layout.headerY - 6);
 		canvas.text(
 			name.toUpperCase(),
 			centerX,
@@ -206,7 +184,8 @@ function build(canvas: SvgCanvas, layout: ReportLayout) {
 			group,
 		);
 		return { group, box: null };
-	});
+	};
+	const engineHead = buildEngineHead();
 
 	const soonNodes = layout.soonColumns.map((centerX) => {
 		const group = canvas.el("g", {}, grid);
@@ -324,39 +303,35 @@ function build(canvas: SvgCanvas, layout: ReportLayout) {
 		x: number;
 		y: number;
 		row: number;
-		column: number;
 		empty: SVGCircleElement;
 		ring: SVGCircleElement;
 		dot: { group: SVGGElement };
 		start: number;
 	}[] = [];
-	GRID.forEach((states, row) => {
-		states.forEach((state, column) => {
-			const x = at(layout.columns, column);
-			const y = at(layout.rows, row);
-			const empty = canvas.el(
-				"circle",
-				{ cx: x, cy: y, r: 2, fill: C.faint },
-				grid,
-			);
-			const ring = canvas.stroke(
-				"circle",
-				{ cx: x, cy: y, r: cellRadius + 3 },
-				grid,
-				C.accentFaint,
-			);
-			const dot = drawDot(grid, state, x, y, cellRadius);
-			cellNodes.push({
-				state,
-				x,
-				y,
-				row,
-				column,
-				empty,
-				ring,
-				dot,
-				start: at(CELL_START, column) + row * CELL_STEP,
-			});
+	GRID.forEach((state, row) => {
+		const x = layout.engineColumn;
+		const y = at(layout.rows, row);
+		const empty = canvas.el(
+			"circle",
+			{ cx: x, cy: y, r: 2, fill: C.faint },
+			grid,
+		);
+		const ring = canvas.stroke(
+			"circle",
+			{ cx: x, cy: y, r: cellRadius + 3 },
+			grid,
+			C.accentFaint,
+		);
+		const dot = drawDot(grid, state, x, y, cellRadius);
+		cellNodes.push({
+			state,
+			x,
+			y,
+			row,
+			empty,
+			ring,
+			dot,
+			start: CELL_START + row * CELL_STEP,
 		});
 	});
 
@@ -585,9 +560,9 @@ function build(canvas: SvgCanvas, layout: ReportLayout) {
 		value: number;
 		state: CellState;
 	}[] = [
-		{ label: "Named", value: 8, state: "N" },
-		{ label: "Cited", value: 6, state: "R" },
-		{ label: "Missing", value: 3, state: "M" },
+		{ label: "Named", value: 4, state: "N" },
+		{ label: "Cited", value: 3, state: "R" },
+		{ label: "Missing", value: 1, state: "M" },
 	];
 	const tallies = tallyDefinitions.map((definition, index) => {
 		const group = canvas.el("g", {}, cardGroup);
@@ -602,7 +577,7 @@ function build(canvas: SvgCanvas, layout: ReportLayout) {
 			group,
 		);
 		const value = canvas.text(
-			"0/12",
+			`0/${QUESTIONS.length}`,
 			x + width,
 			y,
 			{
@@ -652,17 +627,9 @@ function build(canvas: SvgCanvas, layout: ReportLayout) {
 				(1 - progress(DURATION - 0.6, DURATION - 0.12, time)),
 		);
 
-		for (const [index, head] of headNodes.entries()) {
-			setOpacity(
-				head.group,
-				easeOut(progress(0.25 + index * 0.12, 0.6 + index * 0.12, time)),
-			);
-			if (head.box) {
-				reveal(
-					head.box,
-					easeInOut(progress(0.2 + index * 0.12, 0.7 + index * 0.12, time)),
-				);
-			}
+		setOpacity(engineHead.group, easeOut(progress(0.25, 0.6, time)));
+		if (engineHead.box) {
+			reveal(engineHead.box, easeInOut(progress(0.2, 0.7, time)));
 		}
 		soonNodes.forEach((node, index) => {
 			setOpacity(
@@ -788,9 +755,9 @@ function build(canvas: SvgCanvas, layout: ReportLayout) {
 			);
 			tally.bar.setAttribute(
 				"width",
-				String((tally.width * tally.amount * amount) / 12),
+				String((tally.width * tally.amount * amount) / QUESTIONS.length),
 			);
-			tally.value.textContent = `${Math.round(tally.amount * amount)}/12`;
+			tally.value.textContent = `${Math.round(tally.amount * amount)}/${QUESTIONS.length}`;
 		});
 
 		// The grid settles slightly once it resolves.

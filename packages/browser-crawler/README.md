@@ -5,7 +5,7 @@ Browser automation package built on Camoufox for web crawling and data extractio
 ## Quick Start
 
 ```bash
-# Run the playground (opens Perplexity.ai)
+# Run the playground (opens ChatGPT)
 bun run playground
 
 # Run with visible browser (for debugging)
@@ -17,7 +17,7 @@ HEADLESS=false bun run playground
 - 🌐 Browser management (open, close, navigate)
 - 🖱️ Page interactions (click, type, press keys, hover)
 - 📊 Content extraction (text, links, images, sources)
-- 🤖 Provider-based architecture (Perplexity, ChatGPT, etc.)
+- 🤖 Provider-based architecture (ChatGPT today)
 - 🔒 Optional browser persistence for authenticated sessions
 - 🪶 Pluggable logging with levels
 - 📸 Screenshots and snapshots
@@ -30,11 +30,11 @@ HEADLESS=false bun run playground
 The `Crawler` class provides a high-level API for running crawls with automatic browser management:
 
 ```typescript
-import { Crawler, PerplexityProvider, createLogger } from "@opencited/browser-crawler";
+import { Crawler, ChatGPTProvider, createLogger } from "@opencited/browser-crawler";
 
 const logger = createLogger("info");
 const crawler = new Crawler({ logger });
-const provider = new PerplexityProvider();
+const provider = new ChatGPTProvider();
 
 const result = await crawler.crawl({
 	query: "What is TypeScript?",
@@ -173,7 +173,7 @@ const crawler = new Crawler();
 try {
 	const result = await crawler.crawl({
 		query: "test",
-		provider: new PerplexityProvider(),
+		provider: new ChatGPTProvider(),
 	});
 } catch (error) {
 	if (error instanceof ExtractionError) {
@@ -193,15 +193,15 @@ try {
 
 ## Providers
 
-### PerplexityProvider
+### ChatGPTProvider
 
-Query Perplexity.ai and extract responses via clipboard:
+Query ChatGPT and extract the answer and its links from the page:
 
 ```typescript
-import { Crawler, PerplexityProvider } from "@opencited/browser-crawler";
+import { Crawler, ChatGPTProvider } from "@opencited/browser-crawler";
 
 const crawler = new Crawler();
-const provider = new PerplexityProvider();
+const provider = new ChatGPTProvider();
 
 const result = await crawler.crawl({
 	query: "top ai contact center",
@@ -211,8 +211,6 @@ const result = await crawler.crawl({
 
 console.log(result.content);
 ```
-
-**Note:** PerplexityProvider extracts content from the page DOM. Firefox/Camoufox does not support clipboard permissions, so a fallback extracts content from the main answer element.
 
 ## API Reference
 
@@ -305,7 +303,7 @@ interface BrowserOptions {
 # Typecheck
 bun run tsc
 
-# Run playground (opens Perplexity.ai)
+# Run playground (opens ChatGPT)
 bun run playground
 
 # Run with visible browser
@@ -327,48 +325,9 @@ bunx camoufox-js fetch
 
 The browser-crawler package uses a **Strategy Pattern + Orchestrator** architecture:
 
-- **Providers** (`CrawlerProvider` interface): Implement provider-specific automation logic (Perplexity, ChatGPT, etc.)
+- **Providers** (`CrawlerProvider` interface): Implement provider-specific automation logic (ChatGPT today)
 - **Crawler** (Orchestrator): Manages browser lifecycle, error handling, and logging
 - **Actions**: Low-level page interaction wrappers (click, type, waitFor, etc.)
 - **Browser**: Browser management via Camoufox (open, close, navigate, etc.)
 
 The package is **DB-agnostic** — it only extracts data and returns results to the caller. Integration with databases or job queues (BullMQ, Workflow SDK) is handled by the consuming application.
-
-## Migration Guide
-
-### From Workflow API (v0.0.0)
-
-If you were using the old `runPerplexityQuery` workflow:
-
-**Before:**
-```typescript
-import { openBrowser, closeBrowser, navigate, runPerplexityQuery } from "@opencited/browser-crawler";
-
-const session = await openBrowser({ headless: true });
-try {
-	await navigate(session, "https://www.perplexity.ai/");
-	await runPerplexityQuery(session, { query: "test" });
-} finally {
-	await closeBrowser(session);
-}
-```
-
-**After:**
-```typescript
-import { Crawler, PerplexityProvider } from "@opencited/browser-crawler";
-
-const crawler = new Crawler();
-const result = await crawler.crawl({
-	query: "test",
-	provider: new PerplexityProvider(),
-	browserOptions: { headless: true },
-});
-console.log(result.content);
-```
-
-Benefits:
-- ✅ Automatic browser management
-- ✅ Consistent error handling
-- ✅ Pluggable logging
-- ✅ Easy to swap providers
-- ✅ Browser persistence support

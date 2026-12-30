@@ -78,8 +78,8 @@ const SITE_CHECKS = [
 	{ label: "llms.txt", y: 140, trace: "score-card-llms" },
 ] as const;
 
-const PERPLEXITY_MARK =
-	"m23.566,1.398l-9.495,9.504h9.495V1.398v2.602V1.398Zm-9.496,9.504L4.574,1.398v9.504h9.496Zm-.021-10.902v36m9.517-15.596l-9.495-9.504v13.625l9.495,9.504v-13.625Zm-18.991,0l9.496-9.504v13.625l-9.496,9.504v-13.625ZM.5,10.9v13.57h4.074v-4.066l9.496-9.504H.5Zm13.57,0l9.495,9.504v4.066h4.075v-13.57h-13.57Z";
+/** Same hairline hexagon the landing page uses for ChatGPT. */
+const ENGINE_MARK = "M14 6.5L24.4 12.5V24.5L14 30.5L3.6 24.5V12.5Z";
 
 function localCheck(y: number) {
 	const start = SITE_X + 102;
@@ -257,7 +257,7 @@ export function ScoreCardArtifact() {
 					aria-hidden="true"
 				>
 					<path
-						d={PERPLEXITY_MARK}
+						d={ENGINE_MARK}
 						fill="none"
 						className="stroke-foreground"
 						strokeWidth="1.35"

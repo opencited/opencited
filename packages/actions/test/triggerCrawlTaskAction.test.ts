@@ -38,12 +38,15 @@ const engines: EngineRow[] = [
 		disabledReason: null,
 		sortOrder: 10,
 	},
+];
+
+const pausedEngines: EngineRow[] = [
 	{
-		key: "perplexity",
-		displayName: "Perplexity",
+		key: "chatgpt",
+		displayName: "ChatGPT",
 		status: "disabled",
-		disabledReason: "Perplexity is paused.",
-		sortOrder: 20,
+		disabledReason: "ChatGPT is paused.",
+		sortOrder: 10,
 	},
 ];
 
@@ -94,7 +97,7 @@ function createDb(options: {
 					};
 					const providers = params.filter(
 						(param): param is string =>
-							param === "chatgpt" || param === "perplexity",
+							param === "chatgpt" || param === "retired-engine",
 					);
 					const ids = params.filter(
 						(param): param is string =>
@@ -180,6 +183,7 @@ const ctxBase = {
 describe("triggerCrawlTaskAction", () => {
 	it("throws EngineDisabledError and inserts no row for a disabled engine", async () => {
 		const { db, inserts } = createDb({
+			engineRows: pausedEngines,
 			prompts: [
 				{ id: "pq-1", query: "What is a CRM?", domainProjectId: "dp-1" },
 			],
@@ -187,20 +191,20 @@ describe("triggerCrawlTaskAction", () => {
 
 		await expect(
 			triggerCrawlTaskAction({
-				input: { promptQueryId: "pq-1", provider: "perplexity" },
+				input: { promptQueryId: "pq-1", provider: "chatgpt" },
 				ctx: { ...ctxBase, db },
 			}),
 		).rejects.toBeInstanceOf(EngineDisabledError);
 		expect(inserts).toHaveLength(0);
 	});
 
-	it("does not let a pending Perplexity crawl block ChatGPT", async () => {
+	it("does not let a pending crawl from a retired engine block ChatGPT", async () => {
 		const { db, inserts } = createDb({
 			crawls: [
 				{
 					id: "crawl-old",
 					promptQueryId: "pq-1",
-					provider: "perplexity",
+					provider: "retired-engine",
 					status: "pending",
 					createdAt: new Date("2026-11-01T00:00:00Z"),
 				},
@@ -228,13 +232,6 @@ describe("triggerCrawlTaskAction", () => {
 					status: "enabled",
 					disabledReason: null,
 					sortOrder: 10,
-				},
-				{
-					key: "perplexity",
-					displayName: "Perplexity",
-					status: "enabled",
-					disabledReason: null,
-					sortOrder: 20,
 				},
 			],
 			crawls: [
@@ -294,6 +291,7 @@ describe("triggerCrawlTaskAction", () => {
 describe("batchTriggerCrawlTaskAction", () => {
 	it("throws EngineDisabledError and inserts no rows for a disabled engine", async () => {
 		const { db, inserts } = createDb({
+			engineRows: pausedEngines,
 			prompts: [
 				{ id: "pq-1", query: "One", domainProjectId: "dp-1" },
 				{ id: "pq-2", query: "Two", domainProjectId: "dp-1" },
@@ -302,7 +300,7 @@ describe("batchTriggerCrawlTaskAction", () => {
 
 		await expect(
 			batchTriggerCrawlTaskAction({
-				input: { promptQueryIds: ["pq-1", "pq-2"], provider: "perplexity" },
+				input: { promptQueryIds: ["pq-1", "pq-2"], provider: "chatgpt" },
 				ctx: { ...ctxBase, db },
 			}),
 		).rejects.toBeInstanceOf(EngineDisabledError);
@@ -315,7 +313,7 @@ describe("batchTriggerCrawlTaskAction", () => {
 				{
 					id: "crawl-p",
 					promptQueryId: "pq-1",
-					provider: "perplexity",
+					provider: "retired-engine",
 					status: "running",
 					createdAt: new Date("2026-11-02T00:00:00Z"),
 				},

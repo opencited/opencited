@@ -6,9 +6,9 @@ export const SCAN_LOADING_LINES = [
 	"Reviewing homepage signals and llms.txt…",
 ] as const;
 
-/** Shown while the live Perplexity probe runs (between queries). */
-export const PERPLEXITY_LOADING_LINES = [
-	"Submitting prompts to Perplexity…",
+/** Shown while the live AI mention probe runs (between queries). */
+export const PROBE_LOADING_LINES = [
+	"Submitting prompts to ChatGPT…",
 	"Capturing answers and citation links…",
 	"Checking whether your domain appears in each answer…",
 ] as const;

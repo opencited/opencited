@@ -27,7 +27,7 @@ export function buildFullReportPlainText(params: {
 	const probeLines =
 		params.probe.status === "pending"
 			? [
-					"AI answer visibility: live Perplexity check in progress (see your scan page)",
+					"AI answer visibility: live ChatGPT check in progress (see your scan page)",
 					"",
 				]
 			: params.probe.status === "unavailable"

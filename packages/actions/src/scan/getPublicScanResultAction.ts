@@ -13,7 +13,7 @@ import { ScanReportError } from "./scanErrors";
 
 export const getPublicScanResultInputSchema = z.string().uuid();
 
-/** Cached Perplexity probe only — never pending/unavailable on the public page. */
+/** Finished AI mention probe only — never pending/unavailable on the public page. */
 export const publicScanAiVisibilitySchema = z.object({
 	status: z.literal("ok"),
 	queries: z.array(aiMentionProbeQueryResultSchema),

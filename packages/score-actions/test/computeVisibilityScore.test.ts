@@ -30,7 +30,7 @@ describe("computeVisibilityScore — worked example", () => {
 	it("matches the worked example from the spec (Crawl 1)", () => {
 		const result = computeVisibilityScore({
 			crawlContent: "answer body 1",
-			crawlProvider: "perplexity",
+			crawlProvider: "chatgpt",
 			crawlCitations: [
 				{
 					domain: "acme.com",
@@ -78,7 +78,7 @@ describe("computeVisibilityScore — worked example", () => {
 	it("matches the worked example (Crawl 2: rank 3, cited, neutral)", () => {
 		const result = computeVisibilityScore({
 			crawlContent: "answer body 2",
-			crawlProvider: "perplexity",
+			crawlProvider: "chatgpt",
 			crawlCitations: [
 				{
 					domain: "mybrand.com",
@@ -113,7 +113,7 @@ describe("computeVisibilityScore — worked example", () => {
 	it("matches the worked example (Crawl 3: rank 1, 2 of 4 mentions, neutral)", () => {
 		const result = computeVisibilityScore({
 			crawlContent: "answer body 3",
-			crawlProvider: "perplexity",
+			crawlProvider: "chatgpt",
 			crawlCitations: [
 				{
 					domain: "acme.com",
@@ -154,7 +154,7 @@ describe("computeVisibilityScore — edge cases", () => {
 	it("returns 0 across the board when the target is not mentioned", () => {
 		const result = computeVisibilityScore({
 			crawlContent: "irrelevant answer",
-			crawlProvider: "perplexity",
+			crawlProvider: "chatgpt",
 			crawlCitations: [],
 			brandMentions: [
 				{ brandName: "Acme", mentionType: "competitor", position: 1 },
@@ -186,7 +186,7 @@ describe("computeVisibilityScore — edge cases", () => {
 		for (const [rank, expectedScore] of expected) {
 			const result = computeVisibilityScore({
 				crawlContent: "x",
-				crawlProvider: "perplexity",
+				crawlProvider: "chatgpt",
 				crawlCitations: [],
 				brandMentions: [
 					{
@@ -205,7 +205,7 @@ describe("computeVisibilityScore — edge cases", () => {
 	it("uses the BEST (earliest) position when the target is mentioned multiple times", () => {
 		const result = computeVisibilityScore({
 			crawlContent: "x",
-			crawlProvider: "perplexity",
+			crawlProvider: "chatgpt",
 			crawlCitations: [],
 			brandMentions: [
 				{
@@ -234,7 +234,7 @@ describe("computeVisibilityScore — edge cases", () => {
 	it("citationScore is 100 when the target's domain appears in the citation list", () => {
 		const result = computeVisibilityScore({
 			crawlContent: "x",
-			crawlProvider: "perplexity",
+			crawlProvider: "chatgpt",
 			crawlCitations: [
 				{
 					domain: "mybrand.com",
@@ -260,7 +260,7 @@ describe("computeVisibilityScore — edge cases", () => {
 	it("coMentionScore is 0 when there are no brand mentions at all", () => {
 		const result = computeVisibilityScore({
 			crawlContent: "x",
-			crawlProvider: "perplexity",
+			crawlProvider: "chatgpt",
 			crawlCitations: [],
 			brandMentions: [],
 			targetBrand,
@@ -273,7 +273,7 @@ describe("computeVisibilityScore — edge cases", () => {
 	it("recognises the target by alias even when mentionType is unset", () => {
 		const result = computeVisibilityScore({
 			crawlContent: "x",
-			crawlProvider: "perplexity",
+			crawlProvider: "chatgpt",
 			crawlCitations: [],
 			brandMentions: [
 				{
@@ -293,7 +293,7 @@ describe("computeVisibilityScore — edge cases", () => {
 	it("returns 50 for sentimentScore when the LLM call fell back to neutral", () => {
 		const result = computeVisibilityScore({
 			crawlContent: "x",
-			crawlProvider: "perplexity",
+			crawlProvider: "chatgpt",
 			crawlCitations: [],
 			brandMentions: [
 				{
@@ -317,7 +317,7 @@ describe("computeVisibilityScore — edge cases", () => {
 	it("emits the hard-coded formulaVersion", () => {
 		const result = computeVisibilityScore({
 			crawlContent: "x",
-			crawlProvider: "perplexity",
+			crawlProvider: "chatgpt",
 			crawlCitations: [],
 			brandMentions: [],
 			targetBrand,
@@ -332,7 +332,7 @@ describe("computeVisibilityScore — edge cases", () => {
 		const samples: ComputeVisibilityScoreInput[] = [
 			{
 				crawlContent: "x",
-				crawlProvider: "perplexity",
+				crawlProvider: "chatgpt",
 				crawlCitations: [],
 				brandMentions: [],
 				targetBrand,
@@ -340,7 +340,7 @@ describe("computeVisibilityScore — edge cases", () => {
 			},
 			{
 				crawlContent: "x",
-				crawlProvider: "perplexity",
+				crawlProvider: "chatgpt",
 				crawlCitations: [
 					{
 						domain: "mybrand.com",
@@ -361,7 +361,7 @@ describe("computeVisibilityScore — edge cases", () => {
 			},
 			{
 				crawlContent: "x",
-				crawlProvider: "perplexity",
+				crawlProvider: "chatgpt",
 				crawlCitations: [],
 				brandMentions: [
 					{

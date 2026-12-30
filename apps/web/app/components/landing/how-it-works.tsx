@@ -16,7 +16,7 @@ const STEPS = [
 	{
 		icon: FanOutIcon,
 		title: "We run them on real engines",
-		body: "OpenCited asks ChatGPT and Perplexity your questions directly and reads the answers. More engines are coming.",
+		body: "OpenCited asks ChatGPT your questions directly and reads the answers. More engines are coming.",
 	},
 	{
 		icon: ReportIcon,

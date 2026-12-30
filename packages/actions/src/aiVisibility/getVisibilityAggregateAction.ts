@@ -1,6 +1,7 @@
 import {
 	competitorTable,
 	crawlBrandMentionTable,
+	crawlProviderEnum,
 	crawlReferenceTable,
 	crawlVisibilityScoreTable,
 	promptQueryCrawlTable,
@@ -9,7 +10,7 @@ import {
 	aggregateVisibilityScores,
 	type ScoredCrawl,
 } from "@opencited/score-actions";
-import { and, desc, eq, inArray } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, or } from "drizzle-orm";
 import { z } from "zod";
 import { getAnswerEnginesAction, selectEnginesForScore } from "../answerEngine";
 import { baseActionContextSchema } from "../context";
@@ -130,6 +131,12 @@ export const getVisibilityAggregateAction = async (params: {
 			and(
 				eq(promptQueryCrawlTable.domainProjectId, input.domainProjectId),
 				eq(promptQueryCrawlTable.status, "completed"),
+				// Runs from engines that were removed from the code stay in the run
+				// history, but they no longer count towards the score.
+				or(
+					isNull(promptQueryCrawlTable.provider),
+					inArray(promptQueryCrawlTable.provider, crawlProviderEnum.options),
+				),
 			),
 		)
 		.orderBy(desc(promptQueryCrawlTable.createdAt));

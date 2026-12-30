@@ -8,7 +8,7 @@
  * Usage:
  *   bun run crawl-health-check
  *   bun run crawl-health-check -- --engines=chatgpt
- *   bun run crawl-health-check -- --engines=chatgpt,perplexity --local
+ *   bun run crawl-health-check -- --engines=chatgpt --local
  *
  * The root `crawl-health-check` script loads `.env.local` with dotenv-cli.
  * `bun run scripts/crawl-health-check.ts` works too when the worker env is

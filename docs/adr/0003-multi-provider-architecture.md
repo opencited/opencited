@@ -4,6 +4,10 @@
 **Date:** 2026-06-28
 **Context:** Adding ChatGPT as a second crawler provider alongside Perplexity.
 
+> **Update, 2026-12-30:** The Perplexity engine was removed. ChatGPT is the only
+> registered provider. The architecture below is unchanged, and the Perplexity
+> references are kept as the record of the original decision.
+
 ## Problem
 
 The system was built around a single crawler provider (Perplexity) and the

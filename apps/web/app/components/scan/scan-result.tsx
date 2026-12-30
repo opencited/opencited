@@ -109,8 +109,8 @@ export function ScanResult({ result, unlock, gate }: ScanResultProps) {
 
 	const issuesFooter = !isUnlocked
 		? hiddenCount > 0
-			? `Showing ${result.issues.length} of ${issueCount} issues. Verify a work email on this domain to run the Perplexity check and see the rest.`
-			: "Verify a work email on this domain to run the Perplexity check and email yourself the full report."
+			? `Showing ${result.issues.length} of ${issueCount} issues. Verify a work email on this domain to run the ChatGPT check and see the rest.`
+			: "Verify a work email on this domain to run the ChatGPT check and email yourself the full report."
 		: undefined;
 
 	return (

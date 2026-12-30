@@ -207,7 +207,7 @@ export function ScanResultReport({
 						title="Answer engine visibility"
 						aside={
 							<span className="text-xs text-muted-foreground">
-								3 live Perplexity queries
+								3 live AI queries
 							</span>
 						}
 						sectionRef={visibilitySectionRef}

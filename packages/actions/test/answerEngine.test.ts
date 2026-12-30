@@ -18,13 +18,18 @@ const enabledChatgpt = {
 	sortOrder: 10,
 };
 
-const disabledPerplexity = {
-	key: "perplexity",
-	displayName: "Perplexity",
+const disabledChatgpt = {
+	...enabledChatgpt,
 	status: "disabled",
-	disabledReason:
-		"Perplexity is temporarily unavailable while we fix an issue with it. ChatGPT is fully working.",
-	sortOrder: 20,
+	disabledReason: "ChatGPT is temporarily unavailable while we fix an issue.",
+};
+
+const unknownEngine = {
+	key: "gemini",
+	displayName: "Gemini",
+	status: "enabled",
+	disabledReason: null,
+	sortOrder: 0,
 };
 
 function dbWithRows(rows: Array<Record<string, unknown>>) {
@@ -49,10 +54,8 @@ function dbWithRows(rows: Array<Record<string, unknown>>) {
 }
 
 describe("resolveAnswerEngines", () => {
-	it("returns an enabled row and a disabled row with its reason", () => {
-		const engines = resolveAnswerEngines([enabledChatgpt, disabledPerplexity]);
-
-		expect(engines).toEqual([
+	it("returns an enabled row", () => {
+		expect(resolveAnswerEngines([enabledChatgpt])).toEqual([
 			{
 				key: "chatgpt",
 				displayName: "ChatGPT",
@@ -60,58 +63,47 @@ describe("resolveAnswerEngines", () => {
 				disabledReason: null,
 				sortOrder: 10,
 			},
+		]);
+	});
+
+	it("returns a disabled row with its reason", () => {
+		expect(resolveAnswerEngines([disabledChatgpt])).toEqual([
 			{
-				key: "perplexity",
-				displayName: "Perplexity",
+				key: "chatgpt",
+				displayName: "ChatGPT",
 				enabled: false,
-				disabledReason: disabledPerplexity.disabledReason,
-				sortOrder: 20,
+				disabledReason: disabledChatgpt.disabledReason,
+				sortOrder: 10,
 			},
 		]);
 	});
 
 	it("uses generic text when a disabled row has an empty reason", () => {
 		const engines = resolveAnswerEngines([
-			enabledChatgpt,
-			{ ...disabledPerplexity, disabledReason: "   " },
+			{ ...disabledChatgpt, disabledReason: "   " },
 		]);
 
-		expect(engines.find((engine) => engine.key === "perplexity")).toMatchObject(
-			{
-				enabled: false,
-				disabledReason: ENGINE_TEMPORARILY_UNAVAILABLE_REASON,
-			},
-		);
+		expect(engines[0]).toMatchObject({
+			enabled: false,
+			disabledReason: ENGINE_TEMPORARILY_UNAVAILABLE_REASON,
+		});
 	});
 
 	it("treats a missing row as disabled", () => {
-		const engines = resolveAnswerEngines([enabledChatgpt]);
-		const perplexity = engines.find((engine) => engine.key === "perplexity");
+		const engines = resolveAnswerEngines([]);
 
-		expect(perplexity).toMatchObject({
+		expect(engines[0]).toMatchObject({
+			key: "chatgpt",
 			enabled: false,
 			disabledReason: ENGINE_UNAVAILABLE_REASON,
-			displayName: "Perplexity",
+			displayName: "ChatGPT",
 		});
 	});
 
 	it("ignores a row whose key is not a known engine", () => {
-		const engines = resolveAnswerEngines([
-			enabledChatgpt,
-			disabledPerplexity,
-			{
-				key: "gemini",
-				displayName: "Gemini",
-				status: "enabled",
-				disabledReason: null,
-				sortOrder: 0,
-			},
-		]);
+		const engines = resolveAnswerEngines([enabledChatgpt, unknownEngine]);
 
-		expect(engines.map((engine) => engine.key)).toEqual([
-			"chatgpt",
-			"perplexity",
-		]);
+		expect(engines.map((engine) => engine.key)).toEqual(["chatgpt"]);
 	});
 });
 
@@ -120,39 +112,39 @@ describe("getAnswerEnginesAction", () => {
 		const engines = await getAnswerEnginesAction({
 			input: {},
 			ctx: {
-				db: dbWithRows([enabledChatgpt, disabledPerplexity]),
+				db: dbWithRows([enabledChatgpt, unknownEngine]),
 				userId: "user-1",
 				isAuthenticated: true,
 			},
 		});
 
+		expect(engines).toHaveLength(1);
 		expect(engines[0]?.key).toBe("chatgpt");
 		expect(engines[0]?.enabled).toBe(true);
-		expect(engines[1]?.enabled).toBe(false);
 	});
 });
 
 describe("assertEngineEnabled", () => {
 	it("throws EngineDisabledError with the user-facing reason", async () => {
 		const ctx = {
-			db: dbWithRows([enabledChatgpt, disabledPerplexity]),
+			db: dbWithRows([disabledChatgpt]),
 			userId: "user-1",
 			isAuthenticated: true,
 		};
 
-		await expect(assertEngineEnabled(ctx, "perplexity")).rejects.toBeInstanceOf(
+		await expect(assertEngineEnabled(ctx, "chatgpt")).rejects.toBeInstanceOf(
 			EngineDisabledError,
 		);
 
 		try {
-			await assertEngineEnabled(ctx, "perplexity");
+			await assertEngineEnabled(ctx, "chatgpt");
 		} catch (error) {
 			expect(error).toBeInstanceOf(EngineDisabledError);
 			if (error instanceof EngineDisabledError) {
-				expect(error.key).toBe("perplexity");
-				expect(error.displayName).toBe("Perplexity");
-				expect(error.reason).toBe(disabledPerplexity.disabledReason);
-				expect(error.message).toBe(disabledPerplexity.disabledReason);
+				expect(error.key).toBe("chatgpt");
+				expect(error.displayName).toBe("ChatGPT");
+				expect(error.reason).toBe(disabledChatgpt.disabledReason);
+				expect(error.message).toBe(disabledChatgpt.disabledReason);
 			}
 		}
 	});
@@ -160,7 +152,7 @@ describe("assertEngineEnabled", () => {
 
 describe("selectEnginesForScore", () => {
 	it("includes only enabled engines", () => {
-		const engines = resolveAnswerEngines([enabledChatgpt, disabledPerplexity]);
+		const engines = resolveAnswerEngines([enabledChatgpt, unknownEngine]);
 		expect(selectEnginesForScore(engines)).toEqual({
 			includedEngines: ["chatgpt"],
 			scoreIncludesPausedEngines: false,
@@ -168,10 +160,7 @@ describe("selectEnginesForScore", () => {
 	});
 
 	it("falls back to every engine when all engines are disabled", () => {
-		const engines = resolveAnswerEngines([
-			{ ...enabledChatgpt, status: "disabled", disabledReason: "Paused." },
-			disabledPerplexity,
-		]);
+		const engines = resolveAnswerEngines([disabledChatgpt]);
 		expect(selectEnginesForScore(engines)).toEqual({
 			includedEngines: undefined,
 			scoreIncludesPausedEngines: true,

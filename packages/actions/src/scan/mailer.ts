@@ -19,7 +19,7 @@ export interface ScanMailer {
 			howToFix: string;
 		}>;
 		probe: z.infer<typeof aiMentionProbeSchema>;
-		/** Second email after live Perplexity probe finishes (subject line differs). */
+		/** Second email after live AI mention probe finishes (subject line differs). */
 		visibilityUpdate?: boolean;
 		resultUrl?: string | null;
 	}): Promise<void>;

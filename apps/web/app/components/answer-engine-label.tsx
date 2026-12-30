@@ -25,7 +25,16 @@ export function AnswerEngineLabel({
 	const engine = engines?.find((candidate) => candidate.key === provider);
 	const displayName = engine?.displayName ?? provider;
 
-	if (!engine || engine.enabled) {
+	if (!engine) {
+		// A past run on an engine we no longer support: only the key is left.
+		return (
+			<Badge variant="outline" className="capitalize">
+				{displayName}
+			</Badge>
+		);
+	}
+
+	if (engine.enabled) {
 		return <Badge variant="outline">{displayName}</Badge>;
 	}
 
