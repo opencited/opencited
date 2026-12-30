@@ -13,7 +13,6 @@ export const ENGINE_TEMPORARILY_UNAVAILABLE_REASON =
 
 const FALLBACK_DISPLAY_NAMES: Record<CrawlProvider, string> = {
 	chatgpt: "ChatGPT",
-	perplexity: "Perplexity",
 };
 
 const MISSING_ROW_SORT_ORDER = 1000;

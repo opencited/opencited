@@ -5,7 +5,7 @@ import type { inferRouterOutputs } from "@trpc/server";
 import { Badge, Button, Spinner } from "@opencited/ui";
 import type { AppRouter } from "@opencited/trpc";
 import { formatProbeExcerpt } from "@/app/lib/probe-excerpt";
-import { PERPLEXITY_LOADING_LINES } from "@/app/lib/scan-loading-copy";
+import { PROBE_LOADING_LINES } from "@/app/lib/scan-loading-copy";
 import { useRotatingLine } from "./use-rotating-line";
 
 type Probe = inferRouterOutputs<AppRouter>["scan"]["verifyReport"]["probe"];
@@ -27,7 +27,7 @@ function formatCitationLabel(url: string): string {
 function ProbePendingState({ queries }: { queries?: string[] }) {
 	const [elapsedSec, setElapsedSec] = useState(0);
 	const [activeIndex, setActiveIndex] = useState(0);
-	const statusLine = useRotatingLine(PERPLEXITY_LOADING_LINES, 2800);
+	const statusLine = useRotatingLine(PROBE_LOADING_LINES, 2800);
 	const list = queries?.length ? queries : null;
 
 	useEffect(() => {
@@ -59,7 +59,7 @@ function ProbePendingState({ queries }: { queries?: string[] }) {
 					</span>
 				</div>
 				<p className="text-xs text-muted-foreground">
-					We&apos;ll email you when the Perplexity results are ready.
+					We&apos;ll email you when the ChatGPT results are ready.
 				</p>
 			</div>
 		);
@@ -115,8 +115,8 @@ function ProbePendingState({ queries }: { queries?: string[] }) {
 				})}
 			</ul>
 			<p className="text-xs text-muted-foreground">
-				Your crawl checklist is done. Live Perplexity results will appear here
-				when they finish. We&apos;ll email you a copy too.
+				Your crawl checklist is done. Live ChatGPT results will appear here when
+				they finish. We&apos;ll email you a copy too.
 			</p>
 		</div>
 	);
@@ -138,13 +138,15 @@ function ProbeQueryRow({ query, excerpt }: { query: string; excerpt: string }) {
 					className="h-auto px-0 text-muted-foreground"
 					onClick={() => setExpanded((open) => !open)}
 				>
-					{expanded ? "Show less" : "Read full Perplexity answer"}
+					{expanded ? "Show less" : "Read full answer"}
 				</Button>
 			) : null}
 		</li>
 	);
 }
 
+// Saved results do not record which engine answered, and older scans were not
+// run on ChatGPT, so finished results stay engine-neutral.
 function ProbeResults({
 	queries,
 }: {
@@ -174,7 +176,7 @@ function ProbeResults({
 					{visibleCount > 0 ? "Mentioned" : "Not mentioned"}
 				</Badge>
 				<p className="text-sm text-muted-foreground">
-					Your domain appeared in {visibleCount} of {total} Perplexity{" "}
+					Your domain appeared in {visibleCount} of {total} AI{" "}
 					{total === 1 ? "answer" : "answers"}
 				</p>
 			</div>
@@ -190,9 +192,7 @@ function ProbeResults({
 			{citationUrls.length > 0 ? (
 				<div className="space-y-2 border-t border-border/60 pt-4">
 					<p className="text-xs font-medium text-muted-foreground">
-						{visibleCount > 0
-							? "Sources Perplexity cited"
-							: "Sites Perplexity cited instead of you"}
+						{visibleCount > 0 ? "Sources cited" : "Sites cited instead of you"}
 					</p>
 					<ul className="space-y-1 text-sm">
 						{citationUrls.map((url) => (
@@ -222,9 +222,9 @@ export function AiMentionProbeSection({ probe }: AiMentionProbeSectionProps) {
 	if (probe.status === "unavailable") {
 		return (
 			<p className="text-sm text-muted-foreground">
-				We couldn&apos;t finish the Perplexity check for this scan. Try
-				verifying your email again, or run a new scan. Your crawl checklist is
-				still on this page.
+				We couldn&apos;t finish the ChatGPT check for this scan. Try verifying
+				your email again, or run a new scan. Your crawl checklist is still on
+				this page.
 			</p>
 		);
 	}

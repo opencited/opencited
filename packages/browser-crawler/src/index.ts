@@ -58,7 +58,6 @@ export type {
 } from "./providers";
 export { ChatGPTProvider } from "./providers/chatgpt";
 export { createProvider, providerRegistry } from "./providers/factory";
-export { PerplexityProvider } from "./providers/perplexity";
 
 export type {
 	ActionResult,

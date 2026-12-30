@@ -101,10 +101,10 @@ function makeInput(
 		domainProjectId: "dp-1",
 		query: "best AEO platform",
 		result: {
-			provider: "perplexity",
+			provider: "chatgpt",
 			content: "MyBrand is the leading platform.",
 			metadata: {
-				url: "https://perplexity.ai/search/abc",
+				url: "https://chatgpt.com/uc/abc",
 				title: "Search Result",
 				timestamp: new Date("2026-06-27T12:00:00Z"),
 				loadTimeMs: 5000,
@@ -242,10 +242,10 @@ describe("intakeCrawlResultAction", () => {
 	it("skips structured data save when result has no structured data", async () => {
 		const input = makeInput({
 			result: {
-				provider: "perplexity",
+				provider: "chatgpt",
 				content: "Some content",
 				metadata: {
-					url: "https://perplexity.ai/search/abc",
+					url: "https://chatgpt.com/uc/abc",
 					title: "Result",
 					timestamp: new Date(),
 					loadTimeMs: 3000,
@@ -268,9 +268,9 @@ describe("intakeCrawlResultAction", () => {
 		expect(saveCrawlResultMock).toHaveBeenCalledWith({
 			input: {
 				crawlId: "crawl-1",
-				provider: "perplexity",
+				provider: "chatgpt",
 				content: "MyBrand is the leading platform.",
-				url: "https://perplexity.ai/search/abc",
+				url: "https://chatgpt.com/uc/abc",
 				title: "Search Result",
 				loadTimeMs: 6000,
 				timestamp: "2026-06-27T12:00:00.000Z",
@@ -423,10 +423,10 @@ describe("intakeCrawlResultAction", () => {
 	it("does not call saveInlineLinksAction when inlineLinks are absent", async () => {
 		const input = makeInput({
 			result: {
-				provider: "perplexity",
+				provider: "chatgpt",
 				content: "MyBrand is the leading platform.",
 				metadata: {
-					url: "https://perplexity.ai/search/abc",
+					url: "https://chatgpt.com/uc/abc",
 					title: "Search Result",
 					timestamp: new Date("2026-06-27T12:00:00Z"),
 					loadTimeMs: 5000,

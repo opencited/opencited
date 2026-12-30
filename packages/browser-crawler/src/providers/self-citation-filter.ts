@@ -2,7 +2,6 @@ import type { InlineLink } from "./types";
 
 export const PROVIDER_OWNED_DOMAINS: Record<string, string[]> = {
 	chatgpt: ["chatgpt.com", "openai.com"],
-	perplexity: ["perplexity.ai"],
 };
 
 export function filterSelfCitations(

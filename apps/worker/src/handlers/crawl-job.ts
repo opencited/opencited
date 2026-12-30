@@ -31,9 +31,7 @@ function adaptLogger(
 	return base.withContext(context);
 }
 
-type CrawlJobPayload = JobPayload<"perplexity-crawl"> & {
-	provider: "perplexity" | "chatgpt";
-};
+type CrawlJobPayload = JobPayload<"chatgpt-crawl">;
 
 export async function handleCrawlJob(
 	job: Job<CrawlJobPayload>,

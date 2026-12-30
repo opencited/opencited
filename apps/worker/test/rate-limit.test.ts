@@ -8,33 +8,33 @@ describe("parseRateLimits", () => {
 	});
 
 	it("rejects non-numeric RPS values", async () => {
-		process.env.CRAWL_RATE_LIMITS = '{"perplexity":{"rps":"fast"}}';
+		process.env.CRAWL_RATE_LIMITS = '{"chatgpt":{"rps":"fast"}}';
 		const { parseRateLimits } = await import("../src/lib/rate-limit");
 		expect(() => parseRateLimits()).toThrow();
 	});
 
 	it("parses valid config correctly", async () => {
 		process.env.CRAWL_RATE_LIMITS =
-			'{"perplexity":{"rps":0.5},"chatgpt":{"rps":0.2}}';
+			'{"chatgpt":{"rps":0.2},"other-engine":{"rps":0.5}}';
 		const { parseRateLimits } = await import("../src/lib/rate-limit");
 		const config = parseRateLimits();
 		expect(config).toEqual({
-			perplexity: { rps: 0.5 },
 			chatgpt: { rps: 0.2 },
+			"other-engine": { rps: 0.5 },
 		});
 	});
 });
 
 describe("rateLimit", () => {
 	beforeEach(() => {
-		process.env.CRAWL_RATE_LIMITS = '{"perplexity":{"rps":0.5}}';
+		process.env.CRAWL_RATE_LIMITS = '{"chatgpt":{"rps":0.5}}';
 	});
 
 	it("succeeds immediately on first call for a configured provider", async () => {
 		const { rateLimit } = await import("../src/lib/rate-limit");
 
 		const start = Date.now();
-		await rateLimit("perplexity");
+		await rateLimit("chatgpt");
 		const elapsed = Date.now() - start;
 
 		expect(elapsed).toBeLessThan(100);
@@ -59,12 +59,36 @@ describe("rateLimit", () => {
 		);
 		_resetBucketsForTesting();
 
-		await rateLimit("perplexity");
+		await rateLimit("chatgpt");
 
 		const start = Date.now();
-		await rateLimit("perplexity");
+		await rateLimit("chatgpt");
 		const elapsed = Date.now() - start;
 
 		expect(elapsed).toBeGreaterThanOrEqual(1800);
+	});
+
+	it("releases concurrent callers one interval apart, in order", async () => {
+		process.env.CRAWL_RATE_LIMITS = '{"chatgpt":{"rps":10}}';
+		const { rateLimit, _resetBucketsForTesting } = await import(
+			"../src/lib/rate-limit"
+		);
+		_resetBucketsForTesting();
+
+		const start = Date.now();
+		const released: Array<{ caller: number; elapsed: number }> = [];
+		await Promise.all(
+			[0, 1, 2, 3].map(async (caller) => {
+				await rateLimit("chatgpt");
+				released.push({ caller, elapsed: Date.now() - start });
+			}),
+		);
+		_resetBucketsForTesting();
+
+		expect(released.map(({ caller }) => caller)).toEqual([0, 1, 2, 3]);
+		for (const { caller, elapsed } of released) {
+			// 100 ms per caller, less a little timer slack.
+			expect(elapsed).toBeGreaterThanOrEqual(caller * 100 - 10);
+		}
 	});
 });

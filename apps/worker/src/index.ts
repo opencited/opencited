@@ -10,7 +10,7 @@ import { Hono } from "hono";
 import IORedis from "ioredis";
 import { env } from "./env";
 import { handleCrawlHealthCheck } from "./handlers/crawl-health-check";
-import { handleCrawlJob } from "./handlers/perplexity-crawl";
+import { handleCrawlJob } from "./handlers/crawl-job";
 import { handleScanMentionProbeJob } from "./handlers/scan-mention-probe";
 import { handleSentimentRetry } from "./handlers/sentiment-retry";
 import type { CrawlHealthEngine } from "./lib/crawl-health";
@@ -26,10 +26,6 @@ const logger = defaultLogger;
 
 const concurrency = env.WORKER_CONCURRENCY;
 const shutdownTimeoutMs = 30_000;
-
-const perplexityCrawlQueue = new Queue("perplexity-crawl", {
-	connection: createRedisConnection(),
-});
 
 const chatgptCrawlQueue = new Queue("chatgpt-crawl", {
 	connection: createRedisConnection(),
@@ -47,28 +43,12 @@ const crawlHealthCheckQueue = new Queue("crawl-health-check", {
 	connection: createRedisConnection(),
 });
 
-const queueEvents = new QueueEvents("perplexity-crawl", {
-	connection: createRedisConnection(),
-});
-
 const chatgptQueueEvents = new QueueEvents("chatgpt-crawl", {
 	connection: createRedisConnection(),
 });
 
 const sentimentRetryQueueEvents = new QueueEvents("sentiment-retry", {
 	connection: createRedisConnection(),
-});
-
-queueEvents.on("active", ({ jobId }) => {
-	logger.info("Job active", { jobId });
-});
-
-queueEvents.on("completed", ({ jobId }) => {
-	logger.info("Job completed", { jobId });
-});
-
-queueEvents.on("failed", ({ jobId, failedReason }) => {
-	logger.error("Job failed", { jobId, failedReason });
 });
 
 chatgptQueueEvents.on("active", ({ jobId }) => {
@@ -93,6 +73,10 @@ function createRedisConnection(): IORedis {
 
 const sharedRedis = createRedisConnection();
 
+const crawlQueues: Record<CrawlHealthEngine, Queue> = {
+	chatgpt: chatgptCrawlQueue,
+};
+
 const ACTIVE_CRAWL_POLL_INTERVAL_MS = 15_000;
 const ACTIVE_CRAWL_WAIT_TIMEOUT_MS = 20 * 60 * 1000;
 
@@ -108,7 +92,7 @@ function sleep(ms: number): Promise<void> {
 async function waitForEngineQueueIdle(
 	engine: CrawlHealthEngine,
 ): Promise<void> {
-	const queue = engine === "chatgpt" ? chatgptCrawlQueue : perplexityCrawlQueue;
+	const queue = crawlQueues[engine];
 	const deadline = Date.now() + ACTIVE_CRAWL_WAIT_TIMEOUT_MS;
 	let loggedActive = false;
 
@@ -136,18 +120,6 @@ async function waitForEngineQueueIdle(
 		engine,
 	});
 }
-
-const worker = new Worker(
-	"perplexity-crawl",
-	async (job) => {
-		logger.info("Processing job", { jobId: job.id, data: job.data });
-		await handleCrawlJob(job, logger, sharedRedis);
-	},
-	{
-		connection: createRedisConnection(),
-		concurrency,
-	},
-);
 
 const chatgptWorker = new Worker(
 	"chatgpt-crawl",
@@ -212,20 +184,6 @@ const crawlHealthCheckWorker = new Worker(
 		autorun: false,
 	},
 );
-
-worker.on("completed", async (job) => {
-	logger.info("Worker: job completed", { jobId: job.id });
-	await flush();
-});
-
-worker.on("failed", async (job, err) => {
-	logger.error("Worker: job failed", { jobId: job?.id, error: err.message });
-	await flush();
-});
-
-worker.on("error", (err) => {
-	logger.error("Worker error", { error: err.message });
-});
 
 chatgptWorker.on("completed", async (job) => {
 	logger.info("ChatGPT worker: job completed", { jobId: job.id });
@@ -300,7 +258,6 @@ const app = new Hono();
 const serverAdapter = new HonoAdapter(serveStatic);
 createBullBoard({
 	queues: [
-		new BullMQAdapter(perplexityCrawlQueue),
 		new BullMQAdapter(chatgptCrawlQueue),
 		new BullMQAdapter(sentimentRetryQueue),
 		new BullMQAdapter(scanMentionProbeQueue),
@@ -317,7 +274,7 @@ app.get("/", (c) => c.redirect("/admin/queues", 302));
 
 app.get("/health", async (c) => {
 	try {
-		const client = await perplexityCrawlQueue.client;
+		const client = await chatgptCrawlQueue.client;
 		await client.ping();
 		return c.json({ status: "ok", redis: "connected" });
 	} catch {
@@ -341,15 +298,12 @@ async function shutdown(signal: string) {
 
 	try {
 		await Promise.all([
-			worker.close(),
 			chatgptWorker.close(),
 			sentimentRetryWorker.close(),
 			scanMentionProbeWorker.close(),
 			crawlHealthCheckWorker.close(),
-			queueEvents.close(),
 			chatgptQueueEvents.close(),
 			sentimentRetryQueueEvents.close(),
-			perplexityCrawlQueue.close(),
 			chatgptCrawlQueue.close(),
 			sentimentRetryQueue.close(),
 			scanMentionProbeQueue.close(),

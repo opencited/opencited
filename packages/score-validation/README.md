@@ -45,7 +45,7 @@ Once 50 labelled fixtures are present, the CI gate activates automatically and a
   "id": "seed-XX-short-description",
   "crawlData": {
     "crawlContent": "The AI response text...",
-    "crawlProvider": "perplexity",
+    "crawlProvider": "chatgpt",
     "crawlCitations": [
       { "domain": "example.com", "url": "https://example.com/page", "position": 1 }
     ],

@@ -15,7 +15,6 @@ describe("landingMetadata", () => {
 		);
 		expect(LANDING_TITLE.toLowerCase()).toContain("openCited".toLowerCase());
 		expect(LANDING_DESCRIPTION).toContain("ChatGPT");
-		expect(LANDING_DESCRIPTION).toContain("Perplexity");
 	});
 
 	it("sets the production canonical URL", () => {
@@ -24,7 +23,7 @@ describe("landingMetadata", () => {
 
 	it("references the static OG image with alt text", () => {
 		expect(LANDING_OG_IMAGE.url).toBe("/opengraph-image.png");
-		expect(LANDING_OG_IMAGE.alt).toContain("ChatGPT and Perplexity");
+		expect(LANDING_OG_IMAGE.alt).toContain("ChatGPT");
 	});
 
 	it("does not name a license", () => {
@@ -43,11 +42,11 @@ describe("LANDING_FAQ", () => {
 		expect(questions).toContain("Can I self-host OpenCited?");
 	});
 
-	it("names the two live engines and no others as live", () => {
+	it("names the live engine and no others as live", () => {
 		const engines = LANDING_FAQ.find((item) =>
 			item.question.includes("engines"),
 		);
-		expect(engines?.answer).toContain("ChatGPT and Perplexity");
+		expect(engines?.answer).toStartWith("ChatGPT today.");
 	});
 
 	it("does not promise scheduled or weekly runs", () => {

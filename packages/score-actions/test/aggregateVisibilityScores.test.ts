@@ -11,7 +11,7 @@ function makeCrawl(
 		Pick<ScoredCrawl, "brandId" | "completedAt">,
 ): ScoredCrawl {
 	return {
-		engine: "perplexity",
+		engine: "other-engine",
 		crawlId: `crawl-${Math.random().toString(36).slice(2)}`,
 		mentionScore: 0,
 		positionScore: 0,
@@ -34,7 +34,7 @@ describe("aggregateVisibilityScores — cold start", () => {
 		const crawls: ScoredCrawl[] = [
 			makeCrawl({
 				brandId: TARGET_BRAND_ID,
-				engine: "perplexity",
+				engine: "other-engine",
 				completedAt: makeDate(1),
 				mentionScore: 100,
 				positionScore: 100,
@@ -44,7 +44,7 @@ describe("aggregateVisibilityScores — cold start", () => {
 			}),
 			makeCrawl({
 				brandId: TARGET_BRAND_ID,
-				engine: "perplexity",
+				engine: "other-engine",
 				completedAt: makeDate(2),
 				mentionScore: 100,
 				positionScore: 50,
@@ -54,7 +54,7 @@ describe("aggregateVisibilityScores — cold start", () => {
 			}),
 			makeCrawl({
 				brandId: COMPETITOR_A_ID,
-				engine: "perplexity",
+				engine: "other-engine",
 				completedAt: makeDate(1),
 				mentionScore: 100,
 				positionScore: 80,
@@ -74,7 +74,7 @@ describe("aggregateVisibilityScores — cold start", () => {
 		const crawls: ScoredCrawl[] = [
 			makeCrawl({
 				brandId: TARGET_BRAND_ID,
-				engine: "perplexity",
+				engine: "other-engine",
 				completedAt: makeDate(1),
 				mentionScore: 100,
 				positionScore: 100,
@@ -84,7 +84,7 @@ describe("aggregateVisibilityScores — cold start", () => {
 			}),
 			makeCrawl({
 				brandId: TARGET_BRAND_ID,
-				engine: "perplexity",
+				engine: "other-engine",
 				completedAt: makeDate(2),
 				mentionScore: 100,
 				positionScore: 50,
@@ -94,7 +94,7 @@ describe("aggregateVisibilityScores — cold start", () => {
 			}),
 			makeCrawl({
 				brandId: TARGET_BRAND_ID,
-				engine: "perplexity",
+				engine: "other-engine",
 				completedAt: makeDate(3),
 				mentionScore: 100,
 				positionScore: 100,
@@ -116,7 +116,7 @@ describe("aggregateVisibilityScores — per-brand-per-engine normalisation", () 
 		const crawls: ScoredCrawl[] = [
 			makeCrawl({
 				brandId: TARGET_BRAND_ID,
-				engine: "perplexity",
+				engine: "other-engine",
 				completedAt: makeDate(1),
 				mentionScore: 100,
 				positionScore: 100,
@@ -126,7 +126,7 @@ describe("aggregateVisibilityScores — per-brand-per-engine normalisation", () 
 			}),
 			makeCrawl({
 				brandId: TARGET_BRAND_ID,
-				engine: "perplexity",
+				engine: "other-engine",
 				completedAt: makeDate(2),
 				mentionScore: 100,
 				positionScore: 100,
@@ -136,7 +136,7 @@ describe("aggregateVisibilityScores — per-brand-per-engine normalisation", () 
 			}),
 			makeCrawl({
 				brandId: TARGET_BRAND_ID,
-				engine: "perplexity",
+				engine: "other-engine",
 				completedAt: makeDate(3),
 				mentionScore: 100,
 				positionScore: 100,
@@ -146,7 +146,7 @@ describe("aggregateVisibilityScores — per-brand-per-engine normalisation", () 
 			}),
 			makeCrawl({
 				brandId: COMPETITOR_A_ID,
-				engine: "perplexity",
+				engine: "other-engine",
 				completedAt: makeDate(1),
 				mentionScore: 67,
 				positionScore: 80,
@@ -156,7 +156,7 @@ describe("aggregateVisibilityScores — per-brand-per-engine normalisation", () 
 			}),
 			makeCrawl({
 				brandId: COMPETITOR_B_ID,
-				engine: "perplexity",
+				engine: "other-engine",
 				completedAt: makeDate(1),
 				mentionScore: 100,
 				positionScore: 60,
@@ -169,24 +169,24 @@ describe("aggregateVisibilityScores — per-brand-per-engine normalisation", () 
 		const result = aggregateVisibilityScores(crawls, TARGET_BRAND_ID);
 
 		expect(result.perBrandPerEngineScores).toHaveLength(1);
-		const perplexityScore = result.perBrandPerEngineScores[0];
-		expect(perplexityScore).toBeDefined();
-		expect(perplexityScore?.engine).toBe("perplexity");
+		const engineScore = result.perBrandPerEngineScores[0];
+		expect(engineScore).toBeDefined();
+		expect(engineScore?.engine).toBe("other-engine");
 
-		expect(perplexityScore?.mentionScoreNorm).toBe(100);
-		expect(perplexityScore?.positionScoreNorm).toBe(100);
-		expect(perplexityScore?.citationScoreNorm).toBe(0);
-		expect(perplexityScore?.sentimentScoreNorm).toBe(100);
+		expect(engineScore?.mentionScoreNorm).toBe(100);
+		expect(engineScore?.positionScoreNorm).toBe(100);
+		expect(engineScore?.citationScoreNorm).toBe(0);
+		expect(engineScore?.sentimentScoreNorm).toBe(100);
 
-		expect(perplexityScore?.score).toBeGreaterThanOrEqual(0);
-		expect(perplexityScore?.score).toBeLessThanOrEqual(100);
+		expect(engineScore?.score).toBeGreaterThanOrEqual(0);
+		expect(engineScore?.score).toBeLessThanOrEqual(100);
 	});
 
 	it("returns 50 for degenerate case when all peers have identical sub-scores", () => {
 		const crawls: ScoredCrawl[] = [
 			makeCrawl({
 				brandId: TARGET_BRAND_ID,
-				engine: "perplexity",
+				engine: "other-engine",
 				completedAt: makeDate(1),
 				mentionScore: 100,
 				positionScore: 100,
@@ -196,7 +196,7 @@ describe("aggregateVisibilityScores — per-brand-per-engine normalisation", () 
 			}),
 			makeCrawl({
 				brandId: TARGET_BRAND_ID,
-				engine: "perplexity",
+				engine: "other-engine",
 				completedAt: makeDate(2),
 				mentionScore: 100,
 				positionScore: 100,
@@ -206,7 +206,7 @@ describe("aggregateVisibilityScores — per-brand-per-engine normalisation", () 
 			}),
 			makeCrawl({
 				brandId: TARGET_BRAND_ID,
-				engine: "perplexity",
+				engine: "other-engine",
 				completedAt: makeDate(3),
 				mentionScore: 100,
 				positionScore: 100,
@@ -216,7 +216,7 @@ describe("aggregateVisibilityScores — per-brand-per-engine normalisation", () 
 			}),
 			makeCrawl({
 				brandId: COMPETITOR_A_ID,
-				engine: "perplexity",
+				engine: "other-engine",
 				completedAt: makeDate(1),
 				mentionScore: 100,
 				positionScore: 100,
@@ -228,13 +228,13 @@ describe("aggregateVisibilityScores — per-brand-per-engine normalisation", () 
 
 		const result = aggregateVisibilityScores(crawls, TARGET_BRAND_ID);
 
-		const perplexityScore = result.perBrandPerEngineScores[0];
-		expect(perplexityScore).toBeDefined();
-		expect(perplexityScore?.mentionScoreNorm).toBe(50);
-		expect(perplexityScore?.positionScoreNorm).toBe(50);
-		expect(perplexityScore?.citationScoreNorm).toBe(50);
-		expect(perplexityScore?.sentimentScoreNorm).toBe(50);
-		expect(perplexityScore?.coMentionScoreNorm).toBe(50);
+		const engineScore = result.perBrandPerEngineScores[0];
+		expect(engineScore).toBeDefined();
+		expect(engineScore?.mentionScoreNorm).toBe(50);
+		expect(engineScore?.positionScoreNorm).toBe(50);
+		expect(engineScore?.citationScoreNorm).toBe(50);
+		expect(engineScore?.sentimentScoreNorm).toBe(50);
+		expect(engineScore?.coMentionScoreNorm).toBe(50);
 	});
 });
 
@@ -243,7 +243,7 @@ describe("aggregateVisibilityScores — winsorisation", () => {
 		const crawls: ScoredCrawl[] = [
 			makeCrawl({
 				brandId: TARGET_BRAND_ID,
-				engine: "perplexity",
+				engine: "other-engine",
 				completedAt: makeDate(1),
 				mentionScore: 100,
 				positionScore: 100,
@@ -253,7 +253,7 @@ describe("aggregateVisibilityScores — winsorisation", () => {
 			}),
 			makeCrawl({
 				brandId: TARGET_BRAND_ID,
-				engine: "perplexity",
+				engine: "other-engine",
 				completedAt: makeDate(2),
 				mentionScore: 100,
 				positionScore: 100,
@@ -263,7 +263,7 @@ describe("aggregateVisibilityScores — winsorisation", () => {
 			}),
 			makeCrawl({
 				brandId: TARGET_BRAND_ID,
-				engine: "perplexity",
+				engine: "other-engine",
 				completedAt: makeDate(3),
 				mentionScore: 100,
 				positionScore: 100,
@@ -273,7 +273,7 @@ describe("aggregateVisibilityScores — winsorisation", () => {
 			}),
 			makeCrawl({
 				brandId: COMPETITOR_A_ID,
-				engine: "perplexity",
+				engine: "other-engine",
 				completedAt: makeDate(1),
 				mentionScore: 0,
 				positionScore: 0,
@@ -283,7 +283,7 @@ describe("aggregateVisibilityScores — winsorisation", () => {
 			}),
 			makeCrawl({
 				brandId: COMPETITOR_B_ID,
-				engine: "perplexity",
+				engine: "other-engine",
 				completedAt: makeDate(1),
 				mentionScore: 50,
 				positionScore: 50,
@@ -295,10 +295,10 @@ describe("aggregateVisibilityScores — winsorisation", () => {
 
 		const result = aggregateVisibilityScores(crawls, TARGET_BRAND_ID);
 
-		const perplexityScore = result.perBrandPerEngineScores[0];
-		expect(perplexityScore).toBeDefined();
-		expect(perplexityScore?.score).toBeGreaterThanOrEqual(0);
-		expect(perplexityScore?.score).toBeLessThanOrEqual(100);
+		const engineScore = result.perBrandPerEngineScores[0];
+		expect(engineScore).toBeDefined();
+		expect(engineScore?.score).toBeGreaterThanOrEqual(0);
+		expect(engineScore?.score).toBeLessThanOrEqual(100);
 	});
 });
 
@@ -307,7 +307,7 @@ describe("aggregateVisibilityScores — cross-engine", () => {
 		const crawls: ScoredCrawl[] = [
 			makeCrawl({
 				brandId: TARGET_BRAND_ID,
-				engine: "perplexity",
+				engine: "other-engine",
 				completedAt: makeDate(1),
 				mentionScore: 100,
 				positionScore: 100,
@@ -317,7 +317,7 @@ describe("aggregateVisibilityScores — cross-engine", () => {
 			}),
 			makeCrawl({
 				brandId: TARGET_BRAND_ID,
-				engine: "perplexity",
+				engine: "other-engine",
 				completedAt: makeDate(2),
 				mentionScore: 100,
 				positionScore: 100,
@@ -327,7 +327,7 @@ describe("aggregateVisibilityScores — cross-engine", () => {
 			}),
 			makeCrawl({
 				brandId: TARGET_BRAND_ID,
-				engine: "perplexity",
+				engine: "other-engine",
 				completedAt: makeDate(3),
 				mentionScore: 100,
 				positionScore: 100,
@@ -337,7 +337,7 @@ describe("aggregateVisibilityScores — cross-engine", () => {
 			}),
 			makeCrawl({
 				brandId: COMPETITOR_A_ID,
-				engine: "perplexity",
+				engine: "other-engine",
 				completedAt: makeDate(1),
 				mentionScore: 50,
 				positionScore: 50,
@@ -399,7 +399,7 @@ describe("aggregateVisibilityScores — cross-engine", () => {
 		const crawls: ScoredCrawl[] = [
 			makeCrawl({
 				brandId: TARGET_BRAND_ID,
-				engine: "perplexity",
+				engine: "other-engine",
 				completedAt: makeDate(1),
 				mentionScore: 100,
 				positionScore: 100,
@@ -409,7 +409,7 @@ describe("aggregateVisibilityScores — cross-engine", () => {
 			}),
 			makeCrawl({
 				brandId: TARGET_BRAND_ID,
-				engine: "perplexity",
+				engine: "other-engine",
 				completedAt: makeDate(2),
 				mentionScore: 100,
 				positionScore: 100,
@@ -419,7 +419,7 @@ describe("aggregateVisibilityScores — cross-engine", () => {
 			}),
 			makeCrawl({
 				brandId: TARGET_BRAND_ID,
-				engine: "perplexity",
+				engine: "other-engine",
 				completedAt: makeDate(3),
 				mentionScore: 100,
 				positionScore: 100,
@@ -429,7 +429,7 @@ describe("aggregateVisibilityScores — cross-engine", () => {
 			}),
 			makeCrawl({
 				brandId: COMPETITOR_A_ID,
-				engine: "perplexity",
+				engine: "other-engine",
 				completedAt: makeDate(1),
 				mentionScore: 50,
 				positionScore: 50,
@@ -525,7 +525,7 @@ describe("aggregateVisibilityScores — cross-engine", () => {
 
 		expect(result.perBrandPerEngineScores).toHaveLength(2);
 		const engines = result.perBrandPerEngineScores.map((s) => s.engine).sort();
-		expect(engines).toEqual(["chatgpt", "perplexity"]);
+		expect(engines).toEqual(["chatgpt", "other-engine"]);
 	});
 });
 
@@ -537,7 +537,7 @@ describe("aggregateVisibilityScores — trend", () => {
 			crawls.push(
 				makeCrawl({
 					brandId: TARGET_BRAND_ID,
-					engine: "perplexity",
+					engine: "other-engine",
 					completedAt: makeDate(daysAgo),
 					mentionScore: 100,
 					positionScore: 100,
@@ -547,7 +547,7 @@ describe("aggregateVisibilityScores — trend", () => {
 				}),
 				makeCrawl({
 					brandId: COMPETITOR_A_ID,
-					engine: "perplexity",
+					engine: "other-engine",
 					completedAt: makeDate(daysAgo),
 					mentionScore: 50,
 					positionScore: 50,
@@ -577,7 +577,7 @@ describe("aggregateVisibilityScores — trend", () => {
 			crawls.push(
 				makeCrawl({
 					brandId: TARGET_BRAND_ID,
-					engine: "perplexity",
+					engine: "other-engine",
 					completedAt: makeDate(0),
 					mentionScore: 100,
 					positionScore: 100,
@@ -587,7 +587,7 @@ describe("aggregateVisibilityScores — trend", () => {
 				}),
 				makeCrawl({
 					brandId: COMPETITOR_A_ID,
-					engine: "perplexity",
+					engine: "other-engine",
 					completedAt: makeDate(0),
 					mentionScore: 50,
 					positionScore: 50,
@@ -636,7 +636,7 @@ describe("aggregateVisibilityScores — engine availability", () => {
 	it("keeps disabled engines in the breakdown but out of crossEngineScore", () => {
 		const crawls = [
 			...scoredPair("chatgpt", 100),
-			...scoredPair("perplexity", 0),
+			...scoredPair("other-engine", 0),
 		];
 
 		const allEngines = aggregateVisibilityScores(crawls, TARGET_BRAND_ID, {
@@ -649,7 +649,7 @@ describe("aggregateVisibilityScores — engine availability", () => {
 
 		expect(
 			enabledOnly.perBrandPerEngineScores.map((score) => score.engine).sort(),
-		).toEqual(["chatgpt", "perplexity"]);
+		).toEqual(["chatgpt", "other-engine"]);
 		const chatgptScore = enabledOnly.perBrandPerEngineScores.find(
 			(score) => score.engine === "chatgpt",
 		)?.score;
@@ -661,7 +661,7 @@ describe("aggregateVisibilityScores — engine availability", () => {
 	it("averages every engine when includedEngines is omitted", () => {
 		const crawls = [
 			...scoredPair("chatgpt", 100),
-			...scoredPair("perplexity", 0),
+			...scoredPair("other-engine", 0),
 		];
 
 		const result = aggregateVisibilityScores(crawls, TARGET_BRAND_ID, {

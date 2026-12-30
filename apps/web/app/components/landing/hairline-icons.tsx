@@ -126,36 +126,35 @@ export function FanOutIcon({ className }: { className?: string }) {
 			>
 				<circle cx="9" cy="28" r="5" stroke="#334155" strokeWidth="1.25" />
 				<path
-					d="M14 28 C24 28 24 12 34 12"
-					stroke="#94a3b8"
-					strokeWidth="1.25"
-				/>
-				<path
-					d="M14 28 C24 28 24 44 34 44"
-					stroke="#94a3b8"
-					strokeWidth="1.25"
-				/>
-				<path
-					d="M14 28 H34"
+					d="M14 28 C24 28 24 12 35 12"
 					stroke="#cbd5e1"
 					strokeWidth="1.25"
 					strokeDasharray="2 3"
 				/>
-				<circle cx="41" cy="12" r="7" stroke="#334155" strokeWidth="1.25" />
 				<path
-					d="M41 8.2l3.3 1.9v3.8L41 15.8l-3.3-1.9v-3.8z"
-					stroke="#334155"
-					strokeWidth="1.1"
+					d="M14 28 C24 28 24 44 35 44"
+					stroke="#cbd5e1"
+					strokeWidth="1.25"
+					strokeDasharray="2 3"
 				/>
-				<circle cx="41" cy="44" r="7" stroke="#334155" strokeWidth="1.25" />
+				<path d="M14 28 H34" stroke="#94a3b8" strokeWidth="1.25" />
+				<circle cx="41" cy="28" r="7" stroke="#334155" strokeWidth="1.25" />
 				<path
-					d="M41 40v8M37.6 42l6.8 4M44.4 42l-6.8 4"
+					d="M41 24.2l3.3 1.9v3.8L41 31.8l-3.3-1.9v-3.8z"
 					stroke="#334155"
 					strokeWidth="1.1"
 				/>
 				<circle
 					cx="41"
-					cy="28"
+					cy="12"
+					r="6"
+					stroke="#cbd5e1"
+					strokeWidth="1.25"
+					strokeDasharray="2 2.6"
+				/>
+				<circle
+					cx="41"
+					cy="44"
 					r="6"
 					stroke="#cbd5e1"
 					strokeWidth="1.25"
@@ -168,19 +167,7 @@ export function FanOutIcon({ className }: { className?: string }) {
 					style={
 						{
 							"--d": "2.4s",
-							offsetPath: "path('M14 28 C24 28 24 12 34 12')",
-						} as CSSProperties
-					}
-				/>
-				<circle
-					className="motion motion-travel"
-					r="2.2"
-					fill="#059669"
-					style={
-						{
-							"--d": "2.4s",
-							animationDelay: "-0.6s",
-							offsetPath: "path('M14 28 C24 28 24 44 34 44')",
+							offsetPath: "path('M14 28 H34')",
 						} as CSSProperties
 					}
 				/>
@@ -622,22 +609,18 @@ export function FinalMotif() {
 				<path d="M23.8 50.3l3.2 3.2" stroke="#94a3b8" strokeWidth="1.25" />
 				<path d="M36 47.5h88" stroke="#cbd5e1" strokeWidth="1.25" />
 				<path d="M36 47.5h52" stroke="#334155" strokeWidth="1.25" />
-				<path
-					d="M151 47.6 C190 47.6 190 18.6 228 18.6M151 47.6 C190 47.6 190 76.6 228 76.6"
-					stroke="#cbd5e1"
-					strokeWidth="1.25"
-				/>
+				<path d="M151 47.6 H228" stroke="#cbd5e1" strokeWidth="1.25" />
 				<path
 					className="motion motion-flow"
 					style={delay("1.6s")}
-					d="M151 47.6 C190 47.6 190 18.6 228 18.6M151 47.6 C190 47.6 190 76.6 228 76.6"
+					d="M151 47.6 H228"
 					stroke="#059669"
 					strokeWidth="1.25"
 					strokeDasharray="4 8"
 				/>
 				<rect
 					x="228.6"
-					y="4.6"
+					y="33.6"
 					width="104"
 					height="28"
 					rx="14"
@@ -646,7 +629,7 @@ export function FinalMotif() {
 					strokeWidth="1.25"
 				/>
 				<path
-					d="M246 12.6l4.3 2.5v5l-4.3 2.5-4.3-2.5v-5z"
+					d="M246 41.6l4.3 2.5v5l-4.3 2.5-4.3-2.5v-5z"
 					stroke="#334155"
 					strokeWidth="1.1"
 				/>
@@ -654,7 +637,7 @@ export function FinalMotif() {
 				    would render under 12px. */}
 				<text
 					x="258"
-					y="23"
+					y="52"
 					fontSize="13"
 					fontWeight="550"
 					fill="#0f172a"
@@ -662,40 +645,11 @@ export function FinalMotif() {
 				>
 					ChatGPT
 				</text>
-				<rect
-					x="228.6"
-					y="62.6"
-					width="104"
-					height="28"
-					rx="14"
-					fill="#fff"
-					stroke="#059669"
-					strokeWidth="1.25"
-				/>
-				<path
-					d="M246 70.6v12M241 73.6l10 6M251 73.6l-10 6"
-					stroke="#334155"
-					strokeWidth="1.1"
-				/>
-				<text
-					x="258"
-					y="81"
-					fontSize="13"
-					fontWeight="550"
-					fill="#0f172a"
-					className="hidden md:block"
-				>
-					Perplexity
-				</text>
-				<path
-					d="M333 18.6 C372 18.6 372 47.6 410 47.6M333 76.6 C372 76.6 372 47.6 410 47.6"
-					stroke="#cbd5e1"
-					strokeWidth="1.25"
-				/>
+				<path d="M333 47.6 H410" stroke="#cbd5e1" strokeWidth="1.25" />
 				<path
 					className="motion motion-flow"
 					style={delay("1.6s")}
-					d="M333 18.6 C372 18.6 372 47.6 410 47.6M333 76.6 C372 76.6 372 47.6 410 47.6"
+					d="M333 47.6 H410"
 					stroke="#059669"
 					strokeWidth="1.25"
 					strokeDasharray="4 8"

@@ -31,7 +31,7 @@ async function main() {
 	});
 
 	try {
-		await navigate(session, "https://www.perplexity.ai/");
+		await navigate(session, "https://chatgpt.com/");
 
 		console.log("\n✅ Browser is ready!");
 		console.log("   Interact with the page manually.");

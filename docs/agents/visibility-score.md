@@ -13,7 +13,7 @@ This document is the **authoritative reference** for the OpenCited AI Visibility
 |--------|---------|
 | `b` | target brand (the user's brand) |
 | `C` | tracked competitor set for `b`'s `domainProject` |
-| `e` | an AI engine (Perplexity, ChatGPT, Gemini, Claude, AI Overviews) |
+| `e` | an AI engine (ChatGPT, Gemini, Claude, AI Overviews) |
 | `a` | a single crawl (an AI answer) |
 | `P` | set of prompts the user has configured for the `domainProject` |
 | `M` | set of brand mentions detected in `a` (target + competitor + other) |
@@ -132,7 +132,7 @@ Weights sum to 1.0. All sub-scores are in `[0, 100]`, so the composite is in `[0
 
 If any sub-score is missing (e.g., LLM extraction failed entirely and we have no `positionScore`), renormalise the weights over the available sub-scores. (In v1 we expect this to be rare — the worker fails closed if mentions can't be extracted.)
 
-**Worked example** (perplexity answers a "best email marketing tool" prompt):
+**Worked example** (ChatGPT answers a "best email marketing tool" prompt):
 
 | Sub-score | Value | Reason |
 |-----------|-------|--------|
@@ -256,7 +256,7 @@ The harness runs in CI. PRs that drop the Spearman correlation below 0.7 fail.
 
 ## 10. Worked example (full pipeline)
 
-A user tracks 2 competitors (`Acme`, `Beta`) for their brand `MyBrand`. They run 3 crawls of one prompt on Perplexity.
+A user tracks 2 competitors (`Acme`, `Beta`) for their brand `MyBrand`. They run 3 crawls of one prompt on ChatGPT.
 
 | Crawl | mentionScore | positionScore | citationScore | sentimentScore | coMentionScore | composite |
 |-------|--------------|---------------|---------------|----------------|----------------|-----------|
@@ -278,10 +278,10 @@ Crawl 3 calculation: `0.35×100 + 0.25×100 + 0.20×0 + 0.10×50 + 0.10×50 = 35
 - `coMentionScore` for MyBrand: mean = 33. Peer set: Acme 33, Beta 33. Min=33, Max=33 (degenerate). Norm = 50.
 
 ```
-visibilityScore(MyBrand, Perplexity) = 0.35*100 + 0.25*100 + 0.20*0 + 0.10*57 + 0.10*50
+visibilityScore(MyBrand, ChatGPT) = 0.35*100 + 0.25*100 + 0.20*0 + 0.10*57 + 0.10*50
                                      = 35 + 25 + 0 + 5.7 + 5
                                      = 70.7
                                      → 71
 ```
 
-This number is what the user sees on the dashboard as their Perplexity score.
+This number is what the user sees on the dashboard as their ChatGPT score.

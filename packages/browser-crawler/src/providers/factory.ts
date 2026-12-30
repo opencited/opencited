@@ -1,5 +1,4 @@
 import type { Logger } from "@opencited/logger";
-import { PerplexityProvider } from "./perplexity";
 import { ChatGPTProvider } from "./chatgpt";
 import type { CrawlerProvider } from "./base";
 
@@ -9,7 +8,6 @@ export const providerRegistry: Record<
 		logger?: Logger,
 	) => CrawlerProvider
 > = {
-	perplexity: PerplexityProvider,
 	chatgpt: ChatGPTProvider,
 };
 

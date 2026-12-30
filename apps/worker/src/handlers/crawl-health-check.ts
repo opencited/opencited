@@ -631,7 +631,6 @@ export async function handleCrawlHealthCheck(
 	}
 
 	const chatgptStatus = statuses.get("chatgpt") ?? "skipped";
-	const perplexityStatus = statuses.get("perplexity") ?? "skipped";
 	const statusValues = [...statuses.values()];
 	const overallStatus = worstCrawlHealthStatus(statusValues);
 	const enginesRun = statusValues.filter(
@@ -645,7 +644,6 @@ export async function handleCrawlHealthCheck(
 	logger[summaryLevel](CRAWL_HEALTH_DAILY_EVENT, {
 		event: CRAWL_HEALTH_DAILY_EVENT,
 		chatgptStatus,
-		perplexityStatus,
 		overallStatus,
 		enginesRun,
 		enginesSkipped,

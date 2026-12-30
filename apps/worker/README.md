@@ -49,7 +49,6 @@ Dispatch to the worker (recommended — uses its proxies, Camoufox, and Axiom):
 ```bash
 bun run crawl-health-check
 bun run crawl-health-check -- --engines=chatgpt
-bun run crawl-health-check -- --engines=chatgpt,perplexity
 ```
 
 The `bun run crawl-health-check` script loads `.env.local` with dotenv-cli,
@@ -62,7 +61,7 @@ and a Camoufox install):
 
 ```bash
 bun run crawl-health-check -- --local
-bun run crawl-health-check -- --engines=perplexity --local
+bun run crawl-health-check -- --engines=chatgpt --local
 ```
 
 On EC2 after a deploy, run it from the worker tmux session. The root script
@@ -135,7 +134,7 @@ trigger, skippedReason
 Daily summary — `message: "crawl_health_check_daily"`:
 
 ```text
-event, chatgptStatus, perplexityStatus, overallStatus, enginesRun,
+event, chatgptStatus, overallStatus, enginesRun,
 enginesSkipped, trigger, durationMs
 ```
 
@@ -156,7 +155,7 @@ Manage notifiers → New notifier → Email**, then attach it to each monitor.
 ```apl
 ['worker-app']
 | where message == "crawl_health_check_daily"
-| project _time, overallStatus, chatgptStatus, perplexityStatus, enginesRun, enginesSkipped, trigger, durationMs, level
+| project _time, overallStatus, chatgptStatus, enginesRun, enginesSkipped, trigger, durationMs, level
 ```
 
 2. **Crawl health check — failed or degraded** (Match monitor). Emails as soon

@@ -47,31 +47,11 @@ const ANSWERS: readonly AnswerSpec[] = [
 		start: 3.5,
 		end: 5,
 	},
-	{
-		engine: "Perplexity",
-		segments: [
-			["Popular picks are ", 0],
-			["Northwind", "c"],
-			[" for automation and ", 0],
-			["Globex", "c"],
-			[" for tight budgets. Agencies also shortlist ", 0],
-			["Acme CRM", "b"],
-			[" for client reporting.", 0],
-		],
-		sources: [
-			["northwind.io", false],
-			["capterra.com", false],
-			["globex.com", false],
-		],
-		start: 3.8,
-		end: 5.3,
-	},
 ];
 
 /** When the highlighter lands on each card: brand first, then competitors in order. */
 const HIGHLIGHTS = [
 	{ brand: 5.6, competitors: [5.78, 5.96], source: 6.12 },
-	{ brand: 6.3, competitors: [6, 6.15], source: Number.NaN },
 ] as const;
 
 type MarkKind = "mention" | "citation" | "competitor";
@@ -82,7 +62,6 @@ const MARKS: {
 	start: number;
 }[] = [
 	{ card: 0, kind: "mention", ref: 0, start: 6.6 },
-	{ card: 1, kind: "mention", ref: 0, start: 6.75 },
 	{ card: 0, kind: "citation", ref: 0, start: 6.9 },
 	{ card: 0, kind: "competitor", ref: 0, start: 7.05 },
 	{ card: 0, kind: "competitor", ref: 1, start: 7.2 },
@@ -156,17 +135,16 @@ function layout(mobile: boolean, canvas: SvgCanvas): HeroLayout {
 
 	if (!mobile) {
 		const cards = buildCards(344, 470);
-		const first = at(cards, 0);
-		const last = at(cards, 1);
-		first.y = 16;
-		last.y = 400 - 16 - last.h;
+		for (const card of cards) {
+			card.y = 200 - card.h / 2;
+		}
 		const engines = cards.map((card) => ({
 			x: 304,
 			w: 124,
 			h: 34,
 			cy: card.y + card.h / 2,
 		}));
-		const middle = (at(engines, 0).cy + at(engines, 1).cy) / 2;
+		const middle = 200;
 		return {
 			W: 1080,
 			H: 400,
@@ -177,8 +155,8 @@ function layout(mobile: boolean, canvas: SvgCanvas): HeroLayout {
 			engines,
 			query: { x: 0, y: middle - 22, w: 256, h: 44 },
 			soon: [
-				{ x: 316, w: 100, h: 26, cy: middle - 30 },
-				{ x: 316, w: 100, h: 26, cy: middle + 30 },
+				{ x: 316, w: 100, h: 26, cy: middle - 76 },
+				{ x: 316, w: 100, h: 26, cy: middle + 76 },
 			],
 			report: { x: 864, y: 16, w: 216, h: 368 },
 		};
@@ -186,10 +164,8 @@ function layout(mobile: boolean, canvas: SvgCanvas): HeroLayout {
 
 	const cards = buildCards(345, 0);
 	const first = at(cards, 0);
-	const last = at(cards, 1);
 	first.y = 164;
-	last.y = first.y + first.h + 14;
-	const reportY = last.y + last.h + 26;
+	const reportY = first.y + first.h + 26;
 
 	return {
 		W: 345,
@@ -198,11 +174,8 @@ function layout(mobile: boolean, canvas: SvgCanvas): HeroLayout {
 		fontSize,
 		lineHeight,
 		cards,
-		engines: [
-			{ x: 0, w: 116, h: 32, cy: 118 },
-			{ x: 122, w: 118, h: 32, cy: 118 },
-		],
-		soon: [{ x: 246, w: 99, h: 26, cy: 118 }],
+		engines: [{ x: 58, w: 118, h: 32, cy: 118 }],
+		soon: [{ x: 188, w: 99, h: 26, cy: 118 }],
 		query: { x: 0, y: 22, w: 345, h: 42 },
 		report: { x: 0, y: reportY, w: 345, h: 210 },
 	};
@@ -335,7 +308,7 @@ function build(canvas: SvgCanvas, layout: HeroLayout) {
 				canvas.stroke(
 					"path",
 					{
-						d: `M${layout.W / 2},${at(cards, 1).y + at(cards, 1).h} V${report.y}`,
+						d: `M${layout.W / 2},${at(cards, 0).y + at(cards, 0).h} V${report.y}`,
 					},
 					links,
 					C.faint,
@@ -481,24 +454,14 @@ function build(canvas: SvgCanvas, layout: HeroLayout) {
 		);
 		const cx = engine.x + 17;
 		const cy = engine.cy;
-		const icon =
-			index === 0
-				? canvas.stroke(
-						"path",
-						{
-							d: `M${cx},${cy - 6} L${cx + 5.2},${cy - 3} V${cy + 3} L${cx},${cy + 6} L${cx - 5.2},${cy + 3} V${cy - 3} Z`,
-						},
-						group,
-						C.inkSoft,
-					)
-				: canvas.stroke(
-						"path",
-						{
-							d: `M${cx},${cy - 6.5} V${cy + 6.5} M${cx - 5.5},${cy - 3.5} L${cx + 5.5},${cy + 3.5} M${cx + 5.5},${cy - 3.5} L${cx - 5.5},${cy + 3.5}`,
-						},
-						group,
-						C.inkSoft,
-					);
+		const icon = canvas.stroke(
+			"path",
+			{
+				d: `M${cx},${cy - 6} L${cx + 5.2},${cy - 3} V${cy + 3} L${cx},${cy + 6} L${cx - 5.2},${cy + 3} V${cy - 3} Z`,
+			},
+			group,
+			C.inkSoft,
+		);
 		const label = canvas.text(
 			at(ANSWERS, index).engine,
 			engine.x + 31,
@@ -939,8 +902,8 @@ function build(canvas: SvgCanvas, layout: HeroLayout) {
 	);
 
 	const rowDefinitions: { key: RowKey; label: string; required: number }[] = [
-		{ key: "mention", label: "Mentioned", required: 2 },
-		{ key: "citation", label: "Cited", required: 2 },
+		{ key: "mention", label: "Mentioned", required: ANSWERS.length },
+		{ key: "citation", label: "Cited", required: ANSWERS.length },
 		{ key: "competitor", label: "Competitors", required: 0 },
 	];
 	const rows: RowNode[] = rowDefinitions.map((definition, index) => {
@@ -1311,7 +1274,7 @@ function build(canvas: SvgCanvas, layout: HeroLayout) {
 					"transform",
 					`translate(0,${(1 - easeOut(progress(startAt, startAt + 0.25, time))) * 5})`,
 				);
-				if (!chip.mine || Number.isNaN(highlight.source)) {
+				if (!chip.mine) {
 					return;
 				}
 				const amount = easeInOut(

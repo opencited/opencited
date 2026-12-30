@@ -80,7 +80,7 @@ describe("recordCrawlDispatchAction", () => {
 			status: "failed",
 			triggerRunId: null,
 			startedAt: null,
-			error: "Skipped: Perplexity is disabled.",
+			error: "Skipped: ChatGPT is disabled.",
 		});
 		const startedAt = new Date("2026-11-02T04:00:00Z");
 

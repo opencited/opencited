@@ -10,10 +10,6 @@ describe("PROVIDER_OWNED_DOMAINS", () => {
 		expect(PROVIDER_OWNED_DOMAINS.chatgpt).toContain("chatgpt.com");
 		expect(PROVIDER_OWNED_DOMAINS.chatgpt).toContain("openai.com");
 	});
-
-	it("maps perplexity to perplexity-owned domains", () => {
-		expect(PROVIDER_OWNED_DOMAINS.perplexity).toContain("perplexity.ai");
-	});
 });
 
 describe("filterSelfCitations", () => {

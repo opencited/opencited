@@ -21,9 +21,7 @@ export interface StructuredCrawlData {
 	inlineLinks: InlineLink[];
 	sourcePanelLinks: InlineLink[];
 	brandMentions: BrandMention[];
-	relatedQuestions?: string[];
 	answerFormat?: AnswerFormat;
-	headings?: string[];
 }
 
 export interface BrandMention {

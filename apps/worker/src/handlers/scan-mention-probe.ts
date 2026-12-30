@@ -14,8 +14,12 @@ import {
 import type { JobPayload } from "@opencited/queue";
 import { withDb } from "../db";
 import { readAnswerEngines } from "../lib/answer-engine-availability";
+import { rateLimit } from "../lib/rate-limit";
 import { resolveProxiesForPublicScan } from "../lib/resolve-public-scan-proxies";
 import { env } from "../env";
+
+/** The answer engine the public scanner asks. */
+const PROBE_ENGINE = "chatgpt";
 
 type ScanMentionProbeJob = Job<JobPayload<"scan-mention-probe">>;
 
@@ -34,10 +38,11 @@ export async function createDefaultScanMentionProbeCrawl(
 	logger: CrawlerLogger,
 ): Promise<ScanMentionProbeCrawlFn> {
 	const proxies = await resolveProxiesForPublicScan();
-	const provider = createProvider("perplexity", logger);
+	const provider = createProvider(PROBE_ENGINE, logger);
 	const crawler = new Crawler({ logger });
 
 	return async (query: string) => {
+		await rateLimit(PROBE_ENGINE);
 		const result = await crawler.crawl({
 			query,
 			provider,
@@ -62,21 +67,22 @@ export async function handleScanMentionProbeJob(
 		status: "unavailable",
 	};
 
-	const perplexity = await withDb(async (db) => {
+	const engine = await withDb(async (db) => {
 		let engines = await readAnswerEngines(db);
-		let engine = engines.find((candidate) => candidate.key === "perplexity");
-		if (!engine?.enabled) {
+		let match = engines.find((candidate) => candidate.key === PROBE_ENGINE);
+		if (!match?.enabled) {
 			engines = await readAnswerEngines(db, { fresh: true });
-			engine = engines.find((candidate) => candidate.key === "perplexity");
+			match = engines.find((candidate) => candidate.key === PROBE_ENGINE);
 		}
-		return engine;
+		return match;
 	});
 
-	if (!perplexity?.enabled) {
+	if (!engine?.enabled) {
 		// Same stored outcome as a probe that fails: status "unavailable", and no browser.
-		logger.info("Skipped scan mention probe because Perplexity is disabled", {
+		logger.info("Skipped scan mention probe because its engine is disabled", {
 			publicScanId,
-			reason: perplexity?.disabledReason,
+			engine: PROBE_ENGINE,
+			reason: engine?.disabledReason,
 		});
 	} else {
 		try {

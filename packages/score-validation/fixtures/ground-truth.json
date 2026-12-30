@@ -3,7 +3,7 @@
 		"id": "seed-01-brand-not-mentioned",
 		"crawlData": {
 			"crawlContent": "The best project management tools include Asana, Monday, and Trello for teams of all sizes.",
-			"crawlProvider": "perplexity",
+			"crawlProvider": "chatgpt",
 			"crawlCitations": [
 				{
 					"domain": "asana.com",
@@ -39,7 +39,7 @@
 		"id": "seed-02-rank1-cited-positive",
 		"crawlData": {
 			"crawlContent": "OpenCited is a leading AI visibility platform that helps brands track their presence in AI-generated answers. It provides comprehensive monitoring of brand mentions across multiple AI engines.",
-			"crawlProvider": "perplexity",
+			"crawlProvider": "chatgpt",
 			"crawlCitations": [
 				{
 					"domain": "opencited.com",
@@ -129,7 +129,7 @@
 		"id": "seed-04-negative-sentiment",
 		"crawlData": {
 			"crawlContent": "While OpenCited aims to solve AI visibility tracking, users have reported issues with accuracy and limited engine support compared to established competitors.",
-			"crawlProvider": "perplexity",
+			"crawlProvider": "chatgpt",
 			"crawlCitations": [
 				{
 					"domain": "g2.com",
@@ -202,7 +202,7 @@
 		"id": "seed-06-multiple-competitors",
 		"crawlData": {
 			"crawlContent": "The AI visibility space is competitive. Brandwatch, Mention, and Meltwater all offer AI tracking features. OpenCited differentiates itself with an open-source model and focus on citation tracking.",
-			"crawlProvider": "perplexity",
+			"crawlProvider": "chatgpt",
 			"crawlCitations": [
 				{
 					"domain": "brandwatch.com",
@@ -307,7 +307,7 @@
 		"id": "seed-08-rank5-negative",
 		"crawlData": {
 			"crawlContent": "Several tools track AI visibility. Brandwatch, Mention, Meltwater, Cision, and OpenCited round out the top options, though OpenCited has received mixed reviews for its limited feature set.",
-			"crawlProvider": "perplexity",
+			"crawlProvider": "chatgpt",
 			"crawlCitations": [],
 			"brandMentions": [
 				{

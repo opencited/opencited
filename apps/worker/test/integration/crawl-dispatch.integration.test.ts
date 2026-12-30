@@ -48,13 +48,6 @@ let answerEngines = [
 		disabledReason: null as string | null,
 		sortOrder: 10,
 	},
-	{
-		key: "perplexity" as const,
-		displayName: "Perplexity",
-		enabled: true,
-		disabledReason: null as string | null,
-		sortOrder: 20,
-	},
 ];
 const getCrawlContextMock = mock(async () => ({
 	domainProjectId: "dp-test-1",
@@ -118,7 +111,7 @@ mock.module("../../src/env", () => ({
 	},
 }));
 
-import { handleCrawlJob } from "../../src/handlers/perplexity-crawl";
+import { handleCrawlJob } from "../../src/handlers/crawl-job";
 import {
 	readAnswerEngines,
 	resetAnswerEngineAvailabilityCache,
@@ -164,19 +157,10 @@ describe("chatgpt-crawl dispatch integration", () => {
 		expect(provider.requiresAuth).toBe(false);
 	});
 
-	it("createProvider returns PerplexityProvider for 'perplexity'", () => {
-		const provider = createProvider("perplexity");
-		expect(provider.name).toBe("perplexity");
-		expect(provider.requiresAuth).toBe(false);
-	});
-
-	it("both providers implement classifyError", () => {
+	it("the provider implements classifyError", () => {
 		const chatgpt = createProvider("chatgpt");
-		const perplexity = createProvider("perplexity");
 
-		const error = new Error("unknown failure");
-		expect(chatgpt.classifyError(error)).toBe("unknown");
-		expect(perplexity.classifyError(error)).toBe("unknown");
+		expect(chatgpt.classifyError(new Error("unknown failure"))).toBe("unknown");
 	});
 });
 
@@ -198,13 +182,6 @@ describe("handleCrawlJob with chatgpt provider", () => {
 				enabled: true,
 				disabledReason: null,
 				sortOrder: 10,
-			},
-			{
-				key: "perplexity",
-				displayName: "Perplexity",
-				enabled: true,
-				disabledReason: null,
-				sortOrder: 20,
 			},
 		];
 	});
@@ -290,30 +267,19 @@ describe("handleCrawlJob with chatgpt provider", () => {
 			{
 				key: "chatgpt",
 				displayName: "ChatGPT",
-				enabled: true,
-				disabledReason: null,
-				sortOrder: 10,
-			},
-			{
-				key: "perplexity",
-				displayName: "Perplexity",
 				enabled: false,
 				disabledReason:
-					"Perplexity is temporarily unavailable while we fix an issue with it. ChatGPT is fully working.",
-				sortOrder: 20,
+					"ChatGPT is temporarily unavailable while we fix an issue.",
+				sortOrder: 10,
 			},
 		];
 		const logger = makeLogger();
 
-		await handleCrawlJob(
-			makeJob({ provider: "perplexity" }),
-			logger,
-			makeRedis(),
-		);
+		await handleCrawlJob(makeJob(), logger, makeRedis());
 
 		expect(failCrawlActionMock).toHaveBeenCalledTimes(1);
 		const error = failCrawlActionMock.mock.calls[0][0].input.error as string;
-		expect(error).toStartWith("Skipped: Perplexity is disabled.");
+		expect(error).toStartWith("Skipped: ChatGPT is disabled.");
 		expect(error).toContain("temporarily unavailable");
 		expect(createProviderMock).not.toHaveBeenCalled();
 		expect(crawlCrawlMock).not.toHaveBeenCalled();
@@ -328,17 +294,10 @@ describe("handleCrawlJob with chatgpt provider", () => {
 			{
 				key: "chatgpt",
 				displayName: "ChatGPT",
-				enabled: true,
-				disabledReason: null,
-				sortOrder: 10,
-			},
-			{
-				key: "perplexity",
-				displayName: "Perplexity",
 				enabled: false,
 				disabledReason:
-					"Perplexity is temporarily unavailable while we fix an issue with it. ChatGPT is fully working.",
-				sortOrder: 20,
+					"ChatGPT is temporarily unavailable while we fix an issue.",
+				sortOrder: 10,
 			},
 		];
 		await readAnswerEngines({} as never);
@@ -352,24 +311,13 @@ describe("handleCrawlJob with chatgpt provider", () => {
 				disabledReason: null,
 				sortOrder: 10,
 			},
-			{
-				key: "perplexity",
-				displayName: "Perplexity",
-				enabled: true,
-				disabledReason: null,
-				sortOrder: 20,
-			},
 		];
 
-		await handleCrawlJob(
-			makeJob({ provider: "perplexity" }),
-			makeLogger(),
-			makeRedis(),
-		);
+		await handleCrawlJob(makeJob(), makeLogger(), makeRedis());
 
 		expect(getAnswerEnginesMock).toHaveBeenCalledTimes(2);
 		expect(failCrawlActionMock).not.toHaveBeenCalled();
 		expect(crawlCrawlMock).toHaveBeenCalledTimes(1);
-		expect(crawlCrawlMock.mock.calls[0][0].provider.name).toBe("perplexity");
+		expect(crawlCrawlMock.mock.calls[0][0].provider.name).toBe("chatgpt");
 	});
 });

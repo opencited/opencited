@@ -8,7 +8,7 @@ web
 
 ## Users
 
-**Primary:** Solo developers and indie hackers who want to track, analyze, and improve their website's visibility in AI answer engines (ChatGPT, Perplexity, Claude, Gemini). They are technically capable, value transparency and control, and use this tool as a workspace for ongoing optimization—not a passive dashboard they check once a month.
+**Primary:** Solo developers and indie hackers who want to track, analyze, and improve their website's visibility in AI answer engines (ChatGPT, Claude, Gemini). They are technically capable, value transparency and control, and use this tool as a workspace for ongoing optimization—not a passive dashboard they check once a month.
 
 **Secondary:** Marketing teams evaluating AEO/AIO performance for their own or client brands.
 
@@ -20,7 +20,7 @@ OpenCited is an open-source Answer Engine Optimization (AEO) workspace: it analy
 
 ## Positioning
 
-**See what AI tells your buyers about you.** OpenCited runs your buyers' questions on real answer engines (ChatGPT and Perplexity today) and shows where you're mentioned, cited, or losing out to competitors — mentions, citations, competitors, insights and the AI Visibility Score, in one report.
+**See what AI tells your buyers about you.** OpenCited runs your buyers' questions on real answer engines (ChatGPT today) and shows where you're mentioned, cited, or losing out to competitors — mentions, citations, competitors, insights and the AI Visibility Score, in one report.
 
 OpenCited's claim that a neighboring product could not truthfully copy: **open source, self-hostable AEO analysis with no limits on workspaces, domains, or users**—against closed-source AEO/AIO tools charging $200–500/month. Mechanism-wise, the peer-relative AI Visibility Score is computed from a documented, versioned formula with inspectable sub-scores rather than a proprietary black-box number.
 
@@ -36,7 +36,7 @@ OpenCited's claim that a neighboring product could not truthfully copy: **open s
 
 **Confirmed functionality (repo evidence):**
 - App surfaces: dashboard, AI visibility, prompts (with a system-curated prompt library/templating), competitors, sitemaps, run logs, settings (per-brand proxy config), onboarding.
-- Multi-provider crawl architecture (Perplexity and ChatGPT live; Claude, Gemini, AI Overviews planned) behind a strategy/factory pattern.
+- Multi-provider crawl architecture (ChatGPT live; Claude, Gemini, AI Overviews planned) behind a strategy/factory pattern.
 - AI Visibility Score 0–100: `0.35·mention + 0.25·position + 0.20·citation + 0.10·sentiment + 0.10·coMention`, computed per-crawl, per-prompt, and peer-normalised per brand per engine.
 - One organization = one `domainProject` = one brand (1:1:1); all feature data is scoped to it.
 - Auth is Better Auth: Google OAuth and email magic link, with the organization plugin for multi-org workspaces.

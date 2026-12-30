@@ -6,13 +6,13 @@ export const LANDING_TITLE =
 	"OpenCited — See what AI tells your buyers about you";
 
 export const LANDING_DESCRIPTION =
-	"OpenCited runs your buyers' questions on ChatGPT and Perplexity and shows where you're mentioned, cited, or losing out to competitors.";
+	"OpenCited runs your buyers' questions on ChatGPT and shows where you're mentioned, cited, or losing out to competitors.";
 
 export const LANDING_OG_IMAGE = {
 	url: "/opengraph-image.png",
 	width: 1200,
 	height: 630,
-	alt: "OpenCited — see what AI tells your buyers about you. Runs your buyers' questions on ChatGPT and Perplexity and shows where you're mentioned, cited, or losing out to competitors. Free during beta.",
+	alt: "OpenCited — see what AI tells your buyers about you. Runs your buyers' questions on ChatGPT and shows where you're mentioned, cited, or losing out to competitors. Free during beta.",
 };
 
 export const landingMetadata: Metadata = {
@@ -51,7 +51,7 @@ export const LANDING_FAQ: readonly LandingFaqItem[] = [
 	{
 		question: "Which AI engines does OpenCited check?",
 		answer:
-			"ChatGPT and Perplexity today. More engines are coming, and we'll add them as they're ready.",
+			"ChatGPT today. More engines are coming, and we'll add them as they're ready.",
 	},
 	{
 		question: "How is this different from SEO tools?",

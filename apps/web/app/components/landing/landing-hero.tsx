@@ -27,9 +27,8 @@ export function LandingHero() {
 							</span>
 						</h1>
 						<p className="mx-auto mt-4 max-w-[610px] text-pretty text-[clamp(15.5px,1.5vw,18px)] leading-[1.55] text-marketing-muted lg:mx-0 xl:mx-auto">
-							OpenCited runs your buyers' questions on ChatGPT and Perplexity
-							and shows where you're mentioned, cited, or losing out to
-							competitors.
+							OpenCited runs your buyers' questions on ChatGPT and shows where
+							you're mentioned, cited, or losing out to competitors.
 						</p>
 
 						<div className="mt-6 flex flex-col items-center justify-center gap-1.5 sm:flex-row sm:gap-2 lg:justify-start xl:justify-center">
@@ -64,9 +63,9 @@ export function LandingHero() {
 					</div>
 
 					<HeroStage
-						label="Line drawing: one buyer question is sent to ChatGPT and Perplexity, both answers come back with the brand, cited sources and competitors highlighted, and the marks add up into a report with a sample AI Visibility Score. Sample data."
+						label="Line drawing: one buyer question is sent to ChatGPT, the answer comes back with the brand, cited sources and competitors highlighted, and the marks add up into a report with a sample AI Visibility Score. Sample data."
 						caption="Illustrative example · made-up brand (Acme CRM) and competitors · sample data"
-						stageClassName="mx-auto mt-10 aspect-[345/783] max-w-[345px] sm:max-w-[440px] lg:mx-0 lg:mt-0 xl:mx-auto xl:mt-10 xl:aspect-[1080/400] xl:max-w-[1080px]"
+						stageClassName="mx-auto mt-10 aspect-[345/582] max-w-[345px] sm:max-w-[440px] lg:mx-0 lg:mt-0 xl:mx-auto xl:mt-10 xl:aspect-[1080/400] xl:max-w-[1080px]"
 					/>
 				</div>
 			</LandingContainer>

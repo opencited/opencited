@@ -17,7 +17,7 @@ export const promptQueryCrawlStatusEnum = z.enum([
 ]);
 export type PromptQueryCrawlStatus = z.infer<typeof promptQueryCrawlStatusEnum>;
 
-export const crawlProviderEnum = z.enum(["perplexity", "chatgpt"]);
+export const crawlProviderEnum = z.enum(["chatgpt"]);
 export type CrawlProvider = z.infer<typeof crawlProviderEnum>;
 
 export const promptQueryCrawlTable = pgTable("prompt_query_crawl", {

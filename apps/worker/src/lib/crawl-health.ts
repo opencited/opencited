@@ -1,14 +1,13 @@
 import type { CrawlResult } from "@opencited/browser-crawler";
 
 /**
- * Shared floor for a usable answer. `scripts/test-perplexity.ts` uses the
- * same 80-character minimum; ChatGPT extraction already rejects anything
- * under 50 characters, so this is deliberately a little stricter.
+ * Shared floor for a usable answer. ChatGPT extraction already rejects
+ * anything under 50 characters, so this is deliberately a little stricter.
  */
 export const MIN_CRAWL_HEALTH_CONTENT_CHARS = 80;
 
 /** Engines the daily canary knows how to crawl. Extend with the factory. */
-export const CRAWL_HEALTH_ENGINES = ["chatgpt", "perplexity"] as const;
+export const CRAWL_HEALTH_ENGINES = ["chatgpt"] as const;
 
 export type CrawlHealthEngine = (typeof CRAWL_HEALTH_ENGINES)[number];
 export type CrawlHealthStatus = "ok" | "degraded" | "failed" | "skipped";

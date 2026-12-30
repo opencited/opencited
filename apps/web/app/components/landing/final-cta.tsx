@@ -18,8 +18,7 @@ export function FinalCta() {
 					</span>
 				</h2>
 				<p className="mx-auto mt-3.5 max-w-[560px] text-[17px] leading-relaxed text-marketing-muted">
-					Add your buyer questions and get your first report from ChatGPT and
-					Perplexity.
+					Add your buyer questions and get your first report from ChatGPT.
 				</p>
 
 				<div className="mt-6">

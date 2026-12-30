@@ -51,7 +51,7 @@ logger.debug("Request sent", { url: "https://example.com" });
 logger.error("Crawl failed", { error: err.message });
 
 // Child logger with merged context
-const childLogger = logger.withContext({ provider: "perplexity" });
+const childLogger = logger.withContext({ provider: "chatgpt" });
 childLogger.info("Navigating..."); // includes provider in context
 
 // Flush before exit

@@ -14,7 +14,7 @@ import {
 import { Info } from "lucide-react";
 
 const SCORE_EXPLAINER_COPY =
-	"Your AI Visibility Score measures how well your brand appears in AI-generated answers across engines like Perplexity and ChatGPT. It's a weighted composite of mention frequency, position, citations, sentiment, and share of voice, normalised against your tracked competitors.";
+	"Your AI Visibility Score measures how well your brand appears in AI-generated answers across engines like ChatGPT. It's a weighted composite of mention frequency, position, citations, sentiment, and share of voice, normalised against your tracked competitors.";
 
 const FORMULA_BLOCK = `\`\`\`
 visibilityScore = 0.35 × mentionScore
@@ -24,7 +24,7 @@ visibilityScore = 0.35 × mentionScore
                 + 0.10 × coMentionScore
 \`\`\``;
 
-const GENERIC_WORKED_EXAMPLE = `**Worked example** (MyBrand vs. 2 competitors on Perplexity, 3 crawls):
+const GENERIC_WORKED_EXAMPLE = `**Worked example** (MyBrand vs. 2 competitors on ChatGPT, 3 crawls):
 
 | Crawl | Mention | Position | Citation | Sentiment | Co-mention | Composite |
 |-------|---------|----------|----------|-----------|------------|-----------|

@@ -61,12 +61,10 @@ export async function rateLimit(provider: string): Promise<void> {
 
 	refill(bucket);
 
-	if (bucket.tokens < 1) {
-		const waitMs = ((1 - bucket.tokens) / bucket.rps) * 1000;
-		await sleep(waitMs);
-		bucket.tokens = 0;
-		bucket.lastRefillMs = Date.now();
-	} else {
-		bucket.tokens -= 1;
+	// Take the token before waiting. A negative balance is the queue: each caller
+	// waits for its own token, so concurrent callers are not released together.
+	bucket.tokens -= 1;
+	if (bucket.tokens < 0) {
+		await sleep((-bucket.tokens / bucket.rps) * 1000);
 	}
 }

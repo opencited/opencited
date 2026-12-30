@@ -3,10 +3,6 @@ import { getJobNameForProvider } from "../src/dispatch-crawl-job";
 import type { CrawlProvider } from "@opencited/db";
 
 describe("getJobNameForProvider", () => {
-	it("maps 'perplexity' to 'perplexity-crawl'", () => {
-		expect(getJobNameForProvider("perplexity")).toBe("perplexity-crawl");
-	});
-
 	it("maps 'chatgpt' to 'chatgpt-crawl'", () => {
 		expect(getJobNameForProvider("chatgpt")).toBe("chatgpt-crawl");
 	});
