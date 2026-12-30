@@ -67,4 +67,28 @@ describe("rateLimit", () => {
 
 		expect(elapsed).toBeGreaterThanOrEqual(1800);
 	});
+
+	it("releases concurrent callers one interval apart, in order", async () => {
+		process.env.CRAWL_RATE_LIMITS = '{"chatgpt":{"rps":10}}';
+		const { rateLimit, _resetBucketsForTesting } = await import(
+			"../src/lib/rate-limit"
+		);
+		_resetBucketsForTesting();
+
+		const start = Date.now();
+		const released: Array<{ caller: number; elapsed: number }> = [];
+		await Promise.all(
+			[0, 1, 2, 3].map(async (caller) => {
+				await rateLimit("chatgpt");
+				released.push({ caller, elapsed: Date.now() - start });
+			}),
+		);
+		_resetBucketsForTesting();
+
+		expect(released.map(({ caller }) => caller)).toEqual([0, 1, 2, 3]);
+		for (const { caller, elapsed } of released) {
+			// 100 ms per caller, less a little timer slack.
+			expect(elapsed).toBeGreaterThanOrEqual(caller * 100 - 10);
+		}
+	});
 });
